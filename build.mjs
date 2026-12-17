@@ -64,23 +64,27 @@ export function loadCatalog() {
 }
 
 // 清单决定公开的路由和外链。未发布条目只能显示进度，避免生成误导性的跳转按钮。
-function validate({ projects, featured, recent }) {
+function validate({ projects, featured, recent, recentMode }) {
     if (!Array.isArray(projects) || !Array.isArray(featured)) throw new Error('作品和精选列表必须是数组');
+    if (recentMode !== undefined && !['auto', 'manual'].includes(recentMode)) {
+        throw new Error('无效的 recentMode: ' + recentMode);
+    }
     const ids = new Set(['home','workshop','about','images','projects','preferences','navigation','bio','name','music','station','tuning','still']);
-    function check(item, top) {
+    const recentTargets = new Map();
+    function check(item, top, groupId) {
         const { id, entries, url, repo, status, cover, foreground } = item;
         if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw new Error('重复或无效的作品 ID ' + id);
         ids.add(id);
         for (const field of ['title', 'tag', 'description']) {
             if (typeof item[field] !== 'string' || !item[field].trim()) throw new Error(id + ' 缺少 ' + field);
         }
-        for (const field of ['alt', 'heading', 'action']) {
-            if (field in item && typeof item[field] !== 'string') throw new Error(id + ' 无效字段 ' + field);
+        for (const field of ['alt', 'heading', 'action', 'recentLabel']) {
+            if (field in item && (typeof item[field] !== 'string' || !item[field].trim())) throw new Error(id + ' 无效字段 ' + field);
         }
         if (item.en !== undefined) {
             if (!item.en || typeof item.en !== 'object' || Array.isArray(item.en)) throw new Error(id + ' 英文配置无效');
             for (const [field, value] of Object.entries(item.en)) {
-                if (!['title','tag','description','alt','heading','action'].includes(field) ||
+                if (!['title','tag','description','alt','heading','action','recentLabel'].includes(field) ||
                     typeof value !== 'string' || !value.trim()) throw new Error(id + ' 无效英文文案 ' + field);
             }
         }
@@ -98,19 +102,21 @@ function validate({ projects, featured, recent }) {
         }
         if (entries !== undefined) {
             if (!top || !Array.isArray(entries) || !entries.length || status || url) throw new Error(id + ' 板块配置无效');
-            for (const child of entries) check(child, false);
+            for (const child of entries) check(child, false, id);
         } else if (status === 'live') {
             if (typeof url !== 'string' || !url.startsWith('https://') || !URL.canParse(url)) throw new Error(id + ' 需要正式 HTTPS 地址');
         } else if (!['developing','showcase'].includes(status) || url !== undefined) {
             throw new Error(id + ' 状态与链接不匹配');
         }
+        if (top && featured.includes(id)) recentTargets.set(id, { item, href: '#' + id });
+        else if (!top && groupId) recentTargets.set(id, { item, href: groupId + '/#' + id });
     }
-    for (const item of projects) check(item, true);
+    for (const item of projects) check(item, true, null);
     const items = new Map(projects.map(item => [item.id, item]));
-    if (new Set(featured).size !== featured.length || featured.some(id => !items.has(id)) || !featured.includes(recent)) {
-        throw new Error('精选与最近动态需要指向有效的首页作品');
+    if (new Set(featured).size !== featured.length || featured.some(id => !items.has(id)) || !recentTargets.has(recent)) {
+        throw new Error('精选与最近动态需要指向有效的首页作品或板块条目');
     }
-    return items;
+    return { items, recentTarget: recentTargets.get(recent) };
 }
 
 function coverArt(item, prefix) {
@@ -197,11 +203,13 @@ function feature(item, i) {
 
 // 从一份作品清单生成首页、子页面和导航。完整输出静态 HTML，关闭脚本也能进入游戏。
 export function render(catalog) {
-    const items = validate(catalog);
+    const { items, recentTarget } = validate(catalog);
     const featured = catalog.featured.map(id => items.get(id));
     const rest = catalog.projects.filter(p => !catalog.featured.includes(p.id));
     const groups = catalog.projects.filter(p => p.entries);
-    const recent = items.get(catalog.recent);
+    const recentItem = recentTarget.item;
+    const recentZh = recentItem.recentLabel || recentItem.title;
+    const recentEn = recentItem.en?.recentLabel || recentItem.en?.title;
     const pages = new Map();
     function wrap(content, group) {
         const base = group ? '../' : '';
@@ -232,7 +240,8 @@ export function render(catalog) {
     const extras = rest.length ? '<details><summary data-en="More projects (' + rest.length + ')">更多作品（' + rest.length + '）</summary><div class="games">' +
         rest.map((item, i) => card(item, featured.length + i, '')).join('\n') + '</div></details>' : '';
     pages.set('index.html', wrap(fill(home, {
-        recent: `<a href="#${recent.id}"><span class="live"></span><strong data-en="Lately">最近在折腾</strong><span class="topic"${english(recent.en?.title)}>${esc(recent.title)}</span>${arrow}</a>`,
+        recent: `<a href="${esc(recentTarget.href)}"><span class="live"></span><strong data-en="Lately">最近在折腾</strong><span class="topic"${english(recentEn)}>${esc(recentZh)}</span>${arrow}</a>`,
+        workbenchRecent: `<a href="${esc(recentTarget.href)}"${english(recentEn ? recentEn + ' ↗' : '')}>${esc(recentZh)} ↗</a>`,
         works: featured.map((item, i) => '<div class="scene">' + feature(item, i) + '</div>').join('\n') + extras
     })));
     for (const group of groups) {

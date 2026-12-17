@@ -738,3 +738,22 @@ test('背景音乐与电台互斥切换，旋转动画不跨 370 度跳变且滑
     assert.match(tvJs, /const start = swipe;\s*swipe = undefined;/);
     assert.match(arcadeJs, /let coinRunning = false;/);
 });
+
+test('最近在折腾与底部正在折腾统一读取 catalog.recent，支持游戏厅单作与首页精选锚点', () => {
+    const catalog = loadCatalog();
+    const home = render(catalog).get('index.html');
+    assert.match(home, /<a href="games\/#overcontrol"><span class="live"><\/span><strong data-en="Lately">最近在折腾<\/strong><span class="topic" data-en="OVERCONTROL · Tactical roguelite">OVERCONTROL · 战术动作肉鸽<\/span>/);
+    assert.match(home, /<dd><a href="games\/#overcontrol" data-en="OVERCONTROL · Tactical roguelite ↗">OVERCONTROL · 战术动作肉鸽 ↗<\/a><\/dd>/);
+
+    catalog.recent = 'xtv';
+    const xtvHome = render(catalog).get('index.html');
+    assert.match(xtvHome, /<a href="#xtv"><span class="live"><\/span><strong data-en="Lately">最近在折腾<\/strong><span class="topic" data-en="XTV Launcher · Xiaomi TV">XTV 轻桌面 · 小米电视<\/span>/);
+    assert.match(xtvHome, /<dd><a href="#xtv" data-en="XTV Launcher · Xiaomi TV ↗">XTV 轻桌面 · 小米电视 ↗<\/a><\/dd>/);
+
+    catalog.recent = 'missing-id';
+    assert.throws(() => render(catalog), /最近动态/);
+
+    catalog.recent = 'overcontrol';
+    catalog.recentMode = 'invalid';
+    assert.throws(() => render(catalog), /recentMode/);
+});

@@ -31,10 +31,12 @@
 }
 .arcade .game {
     --cabinet:#7fe9ff;--rim:#35405e;position:relative;isolation:isolate;overflow:visible;
+    scroll-margin-top:28px;
     border:1px solid #8492bc6e;border-radius:20px;box-shadow:inset 0 3px 1px #ffffff30,0 5px 0 #0c0f21,0 7px 0 #464c6d,0 14px 22px #04082226;
     color:#fbfaff;--dim:#c1c7dd;--contrast:var(--cabinet);
     background:linear-gradient(116deg,#3c4764,#1b2037 32%,#171a30 85%,#303654);padding:14px;
 }
+.arcade .game:target {box-shadow:inset 0 3px 1px #ffffff36,0 0 0 2px var(--cabinet),0 6px #0a0b1a,0 8px var(--cabinet),0 14px 40px #02052055}
 .arcade #tuibiji {--cabinet:#ffd575;--rim:#7e4534;background:linear-gradient(116deg,#784535,#37212c 30%,#23172a 85%,#543340)}
 .arcade #overcontrol {--cabinet:#ffa67e;--rim:#804544;background:linear-gradient(116deg,#80413e,#372133 30%,#201a2c 85%,#523241)}
 #overcontrol .cover {

@@ -1,16 +1,19 @@
 {
-  "recent": "passport",
+  "recentMode": "auto",
+  "recent": "overcontrol",
   "featured": ["passport", "xtv", "games"],
   "projects": [
     {
       "id": "passport",
       "en": {
         "title": "A radio in my pocket",
+        "recentLabel": "Pocket Companion · City Radio",
         "tag": "Firmware · FoloToy AI Passport",
         "description": "I built City Radio for my Pocket Companion firmware. Turn the dial and watch the needle glide between cities.",
         "action": "GitHub"
       },
       "title": "把城市电台装进口袋",
+      "recentLabel": "口袋伙伴 · 城市电台",
       "tag": "固件 · FoloToy AI Passport",
       "description": "我给工牌写了套「口袋伙伴」固件。最喜欢的是城市电台，拧动旋钮，看指针从一座城滑到另一座城。",
       "demo": "radio",
@@ -23,11 +26,13 @@
       "id": "xtv",
       "en": {
         "title": "A quieter TV home screen",
+        "recentLabel": "XTV Launcher · Xiaomi TV",
         "tag": "Tools · XTV Launcher",
         "description": "When I turn on the TV, I just want my favorite apps and a photo I love. So I built a launcher for my Xiaomi TV and tucked everything else behind the menu button.",
         "alt": "Four app icons over a mountain lake on my TV home screen"
       },
       "title": "给客厅换个桌面",
+      "recentLabel": "XTV 轻桌面 · 小米电视",
       "tag": "工具 · XTV Launcher",
       "description": "打开电视，我只想看见常用的几个应用和一张喜欢的照片。于是我给自己的小米电视写了个轻桌面，把更多功能收进遥控器的菜单键。",
       "cover": "dusk.webp",
@@ -54,12 +59,14 @@
           "id": "overcontrol",
           "en": {
             "title": "OVERCONTROL",
+            "recentLabel": "OVERCONTROL · Tactical roguelite",
             "tag": "Action · Tactical roguelite",
             "description": "The city AI has locked you out. Steer your crew through the gates, pick upgrades and take back control.",
             "alt": "An engineer on a hoverboard faces OMNI’s glowing red core",
             "action": "Play now"
           },
           "title": "OVERCONTROL",
+          "recentLabel": "OVERCONTROL · 战术动作肉鸽",
           "tag": "动作 · 战术肉鸽",
           "description": "城市 AI 注销了你的通行权限。单指滑动带队闯关，选门升级，夺回城市的控制权。",
           "cover": "overcontrol-core.webp",
@@ -74,12 +81,14 @@
           "id": "irogue",
           "en": {
             "title": "iRogue",
+            "recentLabel": "iRogue · Cyber deckbuilder",
             "tag": "Strategy · Roguelike deckbuilder",
             "description": "The servers are failing and compute is scarce. Build a deck and take on increasingly tricky system failures.",
             "alt": "A knight holding a glowing card",
             "action": "Play now"
           },
           "title": "iRogue",
+          "recentLabel": "iRogue · 赛博机房卡牌",
           "tag": "策略 · 卡牌肉鸽",
           "description": "机房告急，算力有限。组一套牌，挑战越来越棘手的系统故障。",
           "cover": "home-bg.webp",
@@ -94,12 +103,14 @@
           "id": "tuibiji",
           "en": {
             "title": "Coin Pusher",
+            "recentLabel": "Coin Pusher · 3D physics",
             "tag": "Arcade · Physics",
             "description": "Time your drop as the chute swings. Topple the coin towers and catch the jackpot as the train rolls by.",
             "alt": "A golden train circling a two-tier coin pusher",
             "action": "Play now"
           },
           "title": "推币机",
+          "recentLabel": "推币机 · 3D 物理模拟",
           "tag": "街机 · 物理模拟",
           "description": "看准摆头的节奏，投下一枚金币。推倒币塔，接住火车送来的大奖。",
           "cover": "coins.webp",
