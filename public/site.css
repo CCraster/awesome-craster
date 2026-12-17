@@ -276,7 +276,7 @@ a:is(:hover,:focus-visible,:active) .arrow {transform:translate(2px,-2px)}
 .about p {font-size:clamp(18px,1.45vw,22px); line-height:1.9; margin-bottom:18px; max-width:32em}
 .about p:nth-child(2) {color:var(--dim)}
 footer,.back-to-top {--back-size:48px; --back-right:calc(3vw + env(safe-area-inset-right))}
-footer {font-size:14px; color:var(--dim); border-top:1px solid var(--line); padding:19px 0 calc(19px + env(safe-area-inset-bottom)); gap:16px; flex-wrap:wrap}
+footer {font-size:14px; color:var(--dim); border-top:1px solid var(--line); padding:19px 0 calc(19px + env(safe-area-inset-bottom)); gap:4px 16px; flex-wrap:wrap}
 footer .source-link {
     display:inline-flex; align-items:center; gap:5px; color:var(--dim); min-height:44px;
     /* 给回顶按钮留出 12px 间距，扣除居中页脚右侧已有的留白。 */
