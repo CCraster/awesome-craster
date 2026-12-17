@@ -29,7 +29,7 @@
     });
     brand.addEventListener('pointerleave', () => { eyes.style.translate = ''; });
     // 只在当前标签页跟随访客切换首页和游戏厅，仍保留游戏厅标志的返回链接。
-    const companion = new URL('companion.js', document.currentScript.src).href;
+    const companion = new URL('companion.js?v={{companionVersion}}', document.currentScript.src).href;
     const key = 'craster.companion';
     let visit, loading = false;
     function remember(open) {

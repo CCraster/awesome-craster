@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext, Script } from 'node:vm';
 import { bundle, loadCatalog, render } from '../build.mjs';
@@ -585,8 +586,10 @@ test('小猫起跑和收步时减速，步幅跟随路程，远处的星星先�
 });
 
 test('唤出小猫后才加载录音，摸头和戳尾巴播放不同的叫声，收起时停止', async () => {
-    for (const html of render(loadCatalog()).values()) assert.doesNotMatch(html, /src="[^"]*companion\.js"/);
+    for (const html of render(loadCatalog()).values()) assert.doesNotMatch(html, /src="[^"]*companion\.js\b/);
     const code = readFileSync(new URL('../public/companion.js', import.meta.url), 'utf8');
+    const version = createHash('sha256').update(code).digest('hex').slice(0,12);
+    assert.ok(bundle('site.js').includes('companion.js?v=' + version));
     const playing = new Set();
     class Audio {
         constructor(src) {

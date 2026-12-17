@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, relative } from 'node:path';
@@ -20,6 +21,11 @@ function preview(file) {
 export function bundle(name) {
     const js = name.endsWith('.js');
     const source = bundles[name].map(file => read('public/' + file)).join(js ? '\n;\n' : '\n');
+    if (name === 'site.js') {
+        // 小猫脚本会被浏览器长期缓存，只在内容变化时更新按需加载的地址。
+        const companionVersion = createHash('sha256').update(read('public/companion.js')).digest('hex').slice(0,12);
+        return fill(source, {companionVersion});
+    }
     if (js) return source;
     // 小图跟随页面到达，浏览器可以在交互脚本加载前绘制完整布局。
     return source.replace(/url\(\.\.\/previews\/([\w-]+\.webp)\)/g, (_, file) => 'url(' + preview(file) + ')')
