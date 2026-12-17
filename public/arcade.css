@@ -1,0 +1,88 @@
+.arcade {max-width:1120px;padding-top:12px}
+.arcade-hero picture {display:contents}
+.arcade-hero {
+    position:relative;isolation:isolate;overflow:hidden;border-radius:24px;
+    color:#fff;background:#0c1134;min-height:clamp(210px,23vw,295px);
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;padding:4% 6%;
+    box-shadow:inset 0 0 0 1px #ffffff2e;
+}
+.arcade-hero img {position:absolute;z-index:-2;top:0;right:0;width:100%;height:100%;object-fit:cover;object-position:86% 52%;image-rendering:pixelated}
+.arcade-hero img:not(.loaded) {content:url(../previews/night.webp)}
+@media(min-width:540px) {
+    /* 超宽横幅保留月亮和两人的坐姿，左侧渐隐到招牌背景。 */
+    .arcade-hero img {width:auto;aspect-ratio:2.55;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+}
+.arcade-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(98deg,#060b2bf5 0%,#08103cc2 31%,transparent 67%),linear-gradient(0deg,#04092099,transparent 44%)}
+.arcade-sign svg {fill:#58faa1;stroke:none;width:clamp(168px,28vw,360px);height:auto;filter:drop-shadow(0 4px #155e52) drop-shadow(0 0 12px #39e9b452)}
+.arcade-heading h1 {font-size:clamp(22px,2.6vw,36px);margin-top:18px;letter-spacing:.05em}
+.arcade-heading h1 span {background:#58faa1}
+.recent-game:not([hidden]) {display:flex;gap:10px;align-items:center;border-radius:7px;background:#090e26e6;padding:9px 14px;font-size:14px;color:#cfd6f3;box-shadow:inset 0 0 0 1px #b1baff52}
+.recent-game strong {color:#6ef9b8}
+.recent-game:is(:hover,:focus-visible) {transform:translateY(-3px);background-color:#19354a}
+.recent-game:active {transform:translateY(2px) scale(.97)}
+.arcade .games {margin-top:30px;gap:30px}
+@media (min-width:1040px) {
+    .arcade .games {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+}
+@media (min-width:761px) and (max-width:1039px) {
+    .arcade .game:first-child:nth-last-child(3) {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+    .arcade .game:first-child:nth-last-child(3)::before {grid-column:1/-1}
+    .arcade .game:first-child:nth-last-child(3) .game-copy {padding:0 8px 0 24px}
+}
+.arcade .game {
+    --cabinet:#7fe9ff;--rim:#35405e;position:relative;isolation:isolate;overflow:visible;
+    border:1px solid #8492bc6e;border-radius:20px;box-shadow:inset 0 3px 1px #ffffff30,0 5px 0 #0c0f21,0 7px 0 #464c6d,0 14px 22px #04082226;
+    color:#fbfaff;--dim:#c1c7dd;--contrast:var(--cabinet);
+    background:linear-gradient(116deg,#3c4764,#1b2037 32%,#171a30 85%,#303654);padding:14px;
+}
+.arcade #tuibiji {--cabinet:#ffd575;--rim:#7e4534;background:linear-gradient(116deg,#784535,#37212c 30%,#23172a 85%,#543340)}
+.arcade #overcontrol {--cabinet:#ffa67e;--rim:#804544;background:linear-gradient(116deg,#80413e,#372133 30%,#201a2c 85%,#523241)}
+#overcontrol .cover {
+    background:radial-gradient(ellipse at 69% 39%,#ff492a 0 6%,#b62c22 14%,transparent 61%),
+        repeating-linear-gradient(116deg,#ff915417 0 2px,transparent 2px 24px),linear-gradient(#130f22,#802632 70%,#130f22);
+}
+#overcontrol .cover img:first-child {width:91%;height:auto;max-width:none;left:23%;top:-2%;object-fit:contain}
+#overcontrol .cover img + img {width:44%;height:81%;left:2%;top:19%}
+#overcontrol.in-view .cover img + img {animation:hover-board 2.5s ease-in-out infinite}
+@keyframes hover-board {50% {translate:3% -5%;rotate:-2deg}}
+.arcade .game::before {
+    content:"";height:10px;margin:3px 6px 14px;
+    background:repeating-linear-gradient(115deg,var(--cabinet) 0 6px,transparent 6px 10px) left/62px 100% no-repeat,
+        repeating-linear-gradient(90deg,#080b1c 0 3px,transparent 3px 6px) right/72px 100% no-repeat;
+}
+.arcade .game:is([href],.has-play):is(:hover,:focus-within) {box-shadow:inset 0 3px 1px #ffffff36,0 6px #0a0b1a,0 8px var(--cabinet),0 10px 38px #02052044}
+.arcade .game .cover {border-radius:12px;border:6px solid #080b17;outline:1px solid #ffffff26;box-shadow:0 2px 2px #ffffff32;isolation:isolate}
+.arcade .cover::after {content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#090d221f 3px 4px),linear-gradient(125deg,#fff2,transparent 26%);box-shadow:inset 0 0 28px #01010e88}
+.arcade .game-copy {padding:20px 12px 10px}
+.arcade .label {color:var(--cabinet);font-size:13px}
+.arcade h2 {margin-top:6px;font-size:clamp(26px,2.6vw,36px)}
+.arcade p {margin:10px 0 20px;font-size:15px;line-height:1.62}
+.arcade .game:is([href],.has-play) .more {display:flex;width:100%;justify-content:center;align-items:center;background:var(--cabinet);color:#101423;font-weight:700;gap:8px;font-size:15px;border-radius:9px;min-height:44px;box-shadow:0 4px var(--rim),0 6px 0 #090915,inset 0 2px 0 #ffffff65}
+.arcade .game .more {transition:transform .14s,box-shadow .14s}
+.arcade .game[href]:active .more,.arcade .game.has-play .more:active {transform:translateY(3px);box-shadow:0 2px #090915}
+.arcade .game-actions {gap:6px}
+.arcade .game-actions .repo-link {padding:8px 0 2px;color:#cfd5ea}
+.arcade .game-actions .repo-link:is(:hover,:focus-visible) {color:var(--cabinet)}
+.arcade .game .more svg {width:18px}
+@keyframes idle-hero {50% {translate:0 -1.7%;rotate:1.2deg}}
+@keyframes magic {45% {scale:1.15;opacity:.85}}
+#irogue.in-view .cover img + img {animation:idle-hero 3.7s ease-in-out infinite;transform-origin:bottom center}
+#irogue.in-view .cover::before {content:"";position:absolute;z-index:1;top:28%;left:55%;aspect-ratio:1;width:23%;scale:.72;opacity:.25;background:radial-gradient(circle,#ffffb57d,transparent 70%);animation:magic 3.7s ease-in-out infinite}
+.token {position:absolute;left:50%;top:0;width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffd254 25%,#e69516 28% 45%,#fff386 50% 61%,#ae5803 65%);box-shadow:0 2px 2px #763611;pointer-events:none}
+.token::after {content:"";position:absolute;inset:36%;background:#a9490f;box-shadow:1px 1px #fff6ab}
+.boot:not([hidden]) {position:fixed;inset:0;z-index:12;background:#060b1a;display:grid;align-content:center;justify-items:center;gap:12px;color:#afffca;font:14px var(--mono)}
+.boot strong {font-size:28px;color:white}
+.boot svg {width:60px;height:60px;color:#36e88c;stroke:none;animation:boot-mark .34s .09s backwards}
+@keyframes boot-mark {0% {opacity:0;transform:translateY(12px) scale(.55)} 68% {opacity:1;transform:translateY(-4px) scale(1.12)}}
+.boot i {height:7px;width:156px;margin-top:10px;background:repeating-linear-gradient(90deg,#40f58f 0 10px,transparent 10px 13px);animation:boot-load .46s steps(12) both}
+@keyframes boot-load {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@media(max-width:760px) {
+    .arcade-hero {min-height:186px;border-radius:18px;padding:24px 6%;gap:15px}
+    .arcade .back {margin-bottom:15px}
+    .arcade-sign svg {width:42vw}
+    .arcade .games {margin-top:23px}
+    .arcade .game {padding:11px}
+    .arcade .game-copy {padding:16px 8px 11px}
+    .arcade .label {font-size:12px}
+    .recent-game:not([hidden]) {font-size:12px;gap:7px}
+}

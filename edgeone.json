@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "statusCode": 301 },
+    { "source": "/index", "destination": "/", "statusCode": 301 },
+    { "source": "/games", "destination": "/games/", "statusCode": 301 },
+    { "source": "/games/index.html", "destination": "/games/", "statusCode": 301 },
+    { "source": "/games/index", "destination": "/games/", "statusCode": 301 }
+  ]
+}

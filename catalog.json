@@ -1,0 +1,115 @@
+{
+  "recent": "passport",
+  "featured": ["passport", "xtv", "games"],
+  "projects": [
+    {
+      "id": "passport",
+      "en": {
+        "title": "A radio in my pocket",
+        "tag": "Firmware · FoloToy AI Passport",
+        "description": "I built City Radio for my Pocket Companion firmware. Turn the dial and watch the needle glide between cities.",
+        "action": "GitHub"
+      },
+      "title": "把城市电台装进口袋",
+      "tag": "固件 · FoloToy AI Passport",
+      "description": "我给工牌写了套「口袋伙伴」固件。最喜欢的是城市电台，拧动旋钮，看指针从一座城滑到另一座城。",
+      "demo": "radio",
+      "folotoyPlayId": 2331,
+      "status": "live",
+      "url": "https://github.com/CCraster/folotoy-ai-passport",
+      "action": "GitHub 源码"
+    },
+    {
+      "id": "xtv",
+      "en": {
+        "title": "A quieter TV home screen",
+        "tag": "Tools · XTV Launcher",
+        "description": "When I turn on the TV, I just want my favorite apps and a photo I love. So I built a launcher for my Xiaomi TV and tucked everything else behind the menu button.",
+        "alt": "Four app icons over a mountain lake on my TV home screen"
+      },
+      "title": "给客厅换个桌面",
+      "tag": "工具 · XTV Launcher",
+      "description": "打开电视，我只想看见常用的几个应用和一张喜欢的照片。于是我给自己的小米电视写了个轻桌面，把更多功能收进遥控器的菜单键。",
+      "cover": "dusk.webp",
+      "alt": "轻桌面上的山间湖泊与四个常用应用",
+      "status": "showcase"
+    },
+    {
+      "id": "games",
+      "en": {
+        "title": "Arcade",
+        "heading": "Up for a game?",
+        "tag": "Games · Arcade",
+        "description": "Outsmart a city AI in OVERCONTROL, rescue a server room in iRogue, or try your luck at the coin pusher.",
+        "alt": "An adult and a child sit together on a rooftop, watching the city light up"
+      },
+      "title": "游戏厅",
+      "heading": "来玩一局？",
+      "tag": "游戏 · Arcade",
+      "description": "在 OVERCONTROL 里闯过 AI 的封锁，去 iRogue 抢救机房，或者投一枚硬币，看看哪座币塔先倒。",
+      "cover": "rooftop.webp",
+      "alt": "大人和孩子并肩坐在天台，看城市的灯光亮起",
+      "entries": [
+        {
+          "id": "overcontrol",
+          "en": {
+            "title": "OVERCONTROL",
+            "tag": "Action · Tactical roguelite",
+            "description": "The city AI has locked you out. Steer your crew through the gates, pick upgrades and take back control.",
+            "alt": "An engineer on a hoverboard faces OMNI’s glowing red core",
+            "action": "Play now"
+          },
+          "title": "OVERCONTROL",
+          "tag": "动作 · 战术肉鸽",
+          "description": "城市 AI 注销了你的通行权限。单指滑动带队闯关，选门升级，夺回城市的控制权。",
+          "cover": "overcontrol-core.webp",
+          "foreground": "overcontrol-engineer.webp",
+          "alt": "脚踩悬浮板的工程师迎战发出红光的 OMNI 核心",
+          "status": "live",
+          "url": "https://overcontrol.craster.top/",
+          "repo": "https://github.com/CCraster/overcontrol",
+          "action": "开始游戏"
+        },
+        {
+          "id": "irogue",
+          "en": {
+            "title": "iRogue",
+            "tag": "Strategy · Roguelike deckbuilder",
+            "description": "The servers are failing and compute is scarce. Build a deck and take on increasingly tricky system failures.",
+            "alt": "A knight holding a glowing card",
+            "action": "Play now"
+          },
+          "title": "iRogue",
+          "tag": "策略 · 卡牌肉鸽",
+          "description": "机房告急，算力有限。组一套牌，挑战越来越棘手的系统故障。",
+          "cover": "home-bg.webp",
+          "foreground": "home-knight.webp",
+          "alt": "拿着发光卡牌的骑士",
+          "status": "live",
+          "url": "https://irogue.craster.top/",
+          "repo": "https://github.com/CCraster/irogue",
+          "action": "开始游戏"
+        },
+        {
+          "id": "tuibiji",
+          "en": {
+            "title": "Coin Pusher",
+            "tag": "Arcade · Physics",
+            "description": "Time your drop as the chute swings. Topple the coin towers and catch the jackpot as the train rolls by.",
+            "alt": "A golden train circling a two-tier coin pusher",
+            "action": "Play now"
+          },
+          "title": "推币机",
+          "tag": "街机 · 物理模拟",
+          "description": "看准摆头的节奏，投下一枚金币。推倒币塔，接住火车送来的大奖。",
+          "cover": "coins.webp",
+          "alt": "金色火车环绕的双层推币机",
+          "status": "live",
+          "url": "https://tuibiji.craster.top/",
+          "repo": "https://github.com/CCraster/coin-pusher",
+          "action": "开始游戏"
+        }
+      ]
+    }
+  ]
+}

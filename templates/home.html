@@ -1,0 +1,76 @@
+<main>
+        <section class="hero wrap" aria-labelledby="name">
+            <canvas class="waves" aria-hidden="true"></canvas>
+            <div class="intro">
+                <p class="hello"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0v32M0 16h32M5 5l22 22M5 27 27 5"/></svg> Hello, I'm</p>
+                <h1 id="name" aria-label="Craster"><b aria-hidden="true" style="--i:0">C</b><b aria-hidden="true" style="--i:1">r</b><b aria-hidden="true" style="--i:2">a</b><b aria-hidden="true" style="--i:3">s</b><b aria-hidden="true" style="--i:4">t</b><b aria-hidden="true" style="--i:5">e</b><b aria-hidden="true" style="--i:6">r</b><span aria-hidden="true">.</span></h1>
+                <h2 data-en="I like tweaking life’s ">喜欢给生活改几个<span class="scrub" tabindex="0" role="slider" aria-valuemin="8" aria-valuemax="23" data-en="defaults">默认值<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10Q50 -1 118 5Q48 6 17 13L19 10Z"/></svg></span><i data-en=".">。</i></h2>
+                <p class="description"><span data-en="I code, tinker with hardware and make games.">写代码，玩硬件，做游戏。</span><br><span data-en="Sometimes to fix things. Sometimes just for fun.">有时候解决问题，有时候只是觉得有趣。</span></p>
+                <div class="actions">
+                    <a class="primary" data-en="See my work" href="#workshop">探索作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+                    <a class="git" href="https://github.com/CCraster" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="github"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.04-.72.09-.71.09-.71 1.16.08 1.78 1.19 1.78 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub <svg viewBox="0 0 24 24" aria-hidden="true" class="arrow"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                </div>
+            </div>
+            <div class="stage">
+                <div class="field" aria-hidden="true"></div>
+                <div class="hanger">
+                    <span class="ribbon" aria-hidden="true"></span>
+                    <button class="device" type="button" aria-haspopup="dialog" aria-label="FoloToy AI Passport，轻点选图" data-en-aria-label="FoloToy AI Passport, tap to choose a screen" title="拖动旋转，轻点选图，长按或按住 X 透视" data-en-title="Drag to spin, tap to choose a screen, hold or press X to peek">
+                        <img class="shell" src="images/passport.webp" width="605" height="931" fetchpriority="high" alt="FoloToy AI Passport">
+                        <span class="shell-preview" aria-hidden="true"></span>
+                        <span class="display">
+                            <span class="photo" aria-label="天台相册" data-en-aria-label="Rooftop photos">
+                                <img class="day" data-file="images/day.webp" alt="日光下的天台" data-en-alt="Rooftop in daylight">
+                                <img class="sunset" data-file="images/sunset.webp" alt="天台上的落日" data-en-alt="Sunset on the rooftop">
+                                <img class="night" data-file="images/night.webp" alt="天台夜景" data-en-alt="Rooftop at night">
+                            </span>
+                            <img data-file="images/radio.webp" data-en-src="images/radio-en.webp" data-en-alt="City Radio" alt="城市电台" hidden>
+                            <img data-file="images/cat.webp" data-en-src="images/cat-en.webp" data-en-alt="Meow Express" alt="喵喵快递" hidden>
+                            <img data-file="images/more.webp" data-en-src="images/more-en.webp" data-en-alt="More" alt="更多功能" hidden>
+                        </span>
+                    </button>
+                </div>
+                <div class="hint" aria-hidden="true">
+                    <svg viewBox="0 0 86 48"><path d="M83 38Q41 57 9 7m-2 19L7 5l21 5"/></svg>
+                    <span data-en="Tap to choose">轻点选图<small class="spin-hint" data-en="Drag to spin">拖动旋转</small><small data-en="Hold to peek">长按透视</small></span>
+                </div>
+            </div>
+        </section>
+        <div class="ticker wrap">
+            {{recent}}
+            <div class="now"><span class="clock-face" aria-hidden="true"></span><time></time><span>UTC+8</span></div>
+        </div>
+        <section class="wrap workshop" id="workshop" aria-labelledby="projects">
+            <h2 id="projects" data-en="Workshop" class="section-title">造物间<span>.</span></h2>
+            {{works}}
+        </section>
+        <section class="wrap about" id="about" aria-labelledby="bio">
+            <h2 id="bio" data-en="About me" class="section-title">关于我<span>.</span></h2>
+            <div>
+                <p data-en="Hi, I’m Craster. Give me enough time with something I use every day and I’ll find a detail I want to change.">嗨，我是 Craster。我有个习惯，东西用久了，总想给它改点什么。</p>
+                <p data-en="Sometimes it’s the whole TV home screen. Sometimes it’s just the sound of a coin landing. I like building things with AI, living with them for a while, then figuring out what could feel a little better.">有时候是一整套电视桌面，有时候只是一声硬币落下的声音。我喜欢和 AI 一起把想法做出来，再自己用上一阵子，看看哪里还能更顺手。</p>
+                <dl class="workbench">
+                    <div><dt data-en="On my desk">手边设备</dt><dd>FoloToy AI Passport <span>·</span> <span data-en="Xiaomi TV">小米电视</span></dd></div>
+                    <div><dt data-en="In progress">正在折腾</dt><dd><a href="#passport" data-en="Pocket Companion · City Radio ↗">口袋伙伴 · 城市电台 ↗</a></dd></div>
+                </dl>
+                <a class="more" href="https://github.com/CCraster" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="github"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.04-.72.09-.71.09-.71 1.16.08 1.78 1.19 1.78 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub <svg viewBox="0 0 24 24" aria-hidden="true" class="arrow"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            </div>
+        </section>
+    </main>
+    <dialog id="screen-picker" class="projection" aria-label="选择工牌画面" data-en-aria-label="Choose a screen">
+        <div class="projection-stage">
+            <button type="button" class="icon-button close" aria-label="关闭" data-en-aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            <div class="screen-viewer">
+                <div class="projection-cards" aria-hidden="true"></div>
+                <button type="button" class="previous" aria-label="上一张" data-en-aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button type="button" class="apply" aria-label="使用这张并收起" data-en-aria-label="Use and close" aria-describedby="screen-caption screen-tip" autofocus></button>
+                <button type="button" class="next" aria-label="下一张" data-en-aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+            <div class="projection-info">
+                <div class="screen-steps" aria-hidden="true"></div>
+                <p id="screen-caption" class="screen-caption" role="status"></p>
+                <p id="screen-tip" class="screen-tip"></p>
+                <button type="button" class="follow" data-en="Follow lighting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>随页面光线</button>
+            </div>
+        </div>
+    </dialog>

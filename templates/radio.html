@@ -1,0 +1,44 @@
+<div class="radio-demo" role="group" aria-label="电台调谐演示" data-en-aria-label="Radio tuning demo">
+    <svg class="radio-ticks" aria-hidden="true" viewBox="0 0 500 500" stroke-opacity=".67">
+        <circle cx="250" cy="250" r="186" stroke-width="18" stroke-dasharray=".455 6.038"/>
+        <circle cx="250" cy="250" r="239" stroke-width="8" stroke-dasharray=".584 7.759"/>
+    </svg>
+    <svg class="radio-rings" aria-hidden="true" viewBox="0 0 460 460" stroke-opacity=".15">
+        <circle cx="230" cy="230" style="--radius:46px"/><circle cx="230" cy="230" style="--radius:92px"/>
+        <circle cx="230" cy="230" style="--radius:138px"/><circle cx="230" cy="230" style="--radius:184px"/>
+        <circle cx="230" cy="230" style="--radius:229px"/>
+    </svg>
+    <div class="dock" aria-hidden="true">
+        <img src="images/passport.webp" width="605" height="931" alt="">
+        <span class="display radio-display">
+            <span class="radio-name" data-en="City Radio">城市电台</span>
+            <span class="radio-city"></span>
+            <span class="radio-frequency"></span>
+            <span class="radio-meter"></span>
+            <span class="radio-preset"></span>
+        </span>
+    </div>
+    <div class="radio-panel">
+        <div class="receiver">
+            <div class="station">
+                <button type="button" class="radio-name speaker" data-en="City Radio">城市电台</button>
+                <div class="dial-readout"><span class="frequency"></span> <span>FM</span></div>
+                <output id="station" for="tuning"></output>
+                <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <button type="button" class="dial" aria-label="下一台" data-en-aria-label="Next station" title="下一台" data-en-title="Next station"><span></span></button>
+        </div>
+        <div class="scale">
+            <div class="needle"></div>
+            <div class="frequencies" aria-hidden="true"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+            <input type="range" aria-label="调频" data-en-aria-label="Tune radio" id="tuning" min="880" max="1080" step="1" value="918">
+        </div>
+        <div class="cities">
+            <button type="button" data-frequency="918" data-en="Chengdu">成都</button>
+            <button type="button" data-frequency="947" data-en="Nanjing">南京</button>
+            <button type="button" data-frequency="1006" data-en="Hanzhong">汉中</button>
+            <button type="button" data-frequency="1062" data-en="Nanchang">南昌</button>
+        </div>
+    </div>
+    <small data-en="Turn to tune · Tap City Radio to play or pause">拧旋钮或点城市试听 · 点「城市电台」开关</small>
+</div>

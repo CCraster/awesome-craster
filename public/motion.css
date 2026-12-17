@@ -1,0 +1,556 @@
+/* 光带延伸到两侧，在标题处留出阅读空间。 */
+.hero {position:relative; isolation:isolate}
+.waves {
+    position:absolute; z-index:-1; pointer-events:none;
+    top:calc(-1 * var(--nav)); left:50%; transform:translateX(-50%);
+    width:100vw; height:calc(100% + var(--nav));
+    mask-image:linear-gradient(transparent 0%,#000 19%,#000 86%,transparent 100%);
+}
+.field::before {opacity:.75}
+.field::after {opacity:.34}
+.intro h1 b {font-weight:inherit; display:inline-block; transform-origin:50% 90%}
+.hint small {display:block; font-size:.85em; margin-top:4px; opacity:.85}
+.stage::after {transform:translateX(var(--shadow-x, 0px)) scale(var(--shadow-scale,1))}
+.device {
+    cursor:grab; touch-action:pan-y pinch-zoom; transition:none;
+    will-change:transform; -webkit-user-drag:none;
+}
+.device * {pointer-events:none; -webkit-user-drag:none}
+/* 吊绳和机身共用一个入场动画，内部的摆动和翻转不改变下落进度。 */
+@keyframes badge-entry {
+    from {transform:translateY(var(--entry-y,-130%)) rotate(21deg)}
+    to {transform:translateY(0) rotate(0)}
+}
+.device:active {cursor:grabbing}
+.ribbon {will-change:transform; mask-image:linear-gradient(transparent 5%,black 42%)}
+.hanger:has(.device:hover,.device:focus-visible) + .hint {color:var(--ink)}
+.hint {transition:opacity .2s}
+.hanger:has(.device:active) + .hint, body:has(#screen-picker[open]) .hint {opacity:0}
+:root[data-still] :is(.spin-hint,.strap-loop) {display:none}
+:root[data-still] .ribbon {visibility:hidden}
+
+@keyframes arrival {
+    from {opacity:0; transform:translateY(26px)}
+    to {opacity:1; transform:none}
+}
+@keyframes type-in {
+    0% {opacity:0; transform:translateY(.56em) rotate(8deg)}
+    68% {opacity:1; transform:translateY(-.05em) rotate(-1deg)}
+    100% {opacity:1; transform:none}
+}
+@keyframes land {
+    from {transform:translateY(-.92em) scale(.6); opacity:0}
+    55% {opacity:1; transform:translateY(.025em) scale(1.25,.68)}
+    78% {transform:translateY(-.14em) scale(.9,1.1)}
+    to {transform:none}
+}
+@keyframes ink {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@keyframes spin {from {transform:rotate(0deg)} to {transform:rotate(360deg)}}
+@keyframes spin-star {from {transform:rotate(10deg)} to {transform:rotate(370deg)}}
+@keyframes attention {50% {transform:translate(-6px,-4px) rotate(4deg)}}
+@keyframes pulse {from {transform:scale(.75); opacity:.8} to {transform:scale(3); opacity:0}}
+@keyframes rise {
+    from {opacity:0; transform:perspective(1200px) translateY(60px) rotateX(-5deg) scale(.97)}
+    to {opacity:1; transform:none}
+}
+@keyframes light-up {from {opacity:0; transform:scale(.7)}}
+@keyframes emerge {from {opacity:0; transform:translateY(12%) scale(1.1)}}
+
+@media (prefers-reduced-motion:no-preference) {
+    :root:not([data-still],.entered) {
+        .hanger {animation:badge-entry .68s cubic-bezier(.2,.82,.4,1.15) backwards}
+        .intro h1 b {animation:type-in .66s cubic-bezier(.24,.75,.22,1) calc(.06s + var(--i) * .055s) backwards}
+        .intro h1 span {animation:land .64s ease-out .48s backwards}
+        .hello {animation:arrival .45s ease-out backwards}
+        .intro h2 {animation:arrival .64s .32s ease-out backwards}
+        .intro h2 svg {animation:ink .45s .75s ease-out backwards}
+        .description {animation:arrival .61s .42s ease-out backwards}
+        .actions {animation:arrival .61s .53s ease-out backwards}
+        .hint {animation:arrival .55s .95s ease-out backwards}
+        .field::before {animation:light-up 1.2s ease-out}
+        .library h1 {animation:arrival .5s ease-out backwards}
+        .library .game {animation:rise .65s cubic-bezier(.2,.76,.2,1) backwards}
+        .library .game:nth-child(even) {animation-delay:.12s}
+    }
+    :root:not([data-still]) {
+        transition:color .5s, background-color .6s;
+        &:has(#preferences[open]) {transition-property:color}
+        .hello svg {animation:spin-star 14s linear infinite}
+        .hint svg {animation:attention 2.6s ease-in-out infinite}
+        .live {position:relative}
+        .live::before {content:""; position:absolute; inset:-1px; border-radius:50%; border:1px solid var(--accent); animation:pulse 2.2s ease-out infinite}
+        .show-work {animation:rise .8s cubic-bezier(.16,.76,.18,1) backwards}
+        .show-work .copy, .show-work .radio-panel {animation:arrival .72s .15s ease-out backwards}
+        .show-work .cover img {animation:emerge .9s ease-out backwards}
+    }
+}
+/* 进退场由打开状态驱动，切换动态偏好不会重播入场动画。 */
+dialog[open],dialog[open]::backdrop {transition:opacity .22s ease-out,transform .24s cubic-bezier(.2,.75,.24,1)}
+dialog.closing,dialog.closing::backdrop {opacity:0; transition-duration:.18s; transition-timing-function:ease-in}
+#preferences.closing {transform:translateY(12px) scale(.97)}
+@starting-style {
+    dialog[open],dialog[open]::backdrop {opacity:0}
+    #preferences[open] {transform:translateY(18px) scale(.965)}
+}
+.dialog-title,.toggle,dialog .help {transition:color .22s}
+.menu path {transform-origin:12px 12px; transition:transform .32s cubic-bezier(.2,.8,.2,1.24)}
+.menu[aria-expanded=true] path:first-child {transform:rotate(45deg) translateY(4px)}
+.menu[aria-expanded=true] path:last-child {transform:rotate(-45deg) translateY(-4px)}
+.settings circle,.close svg {transition:transform .3s ease}
+.settings:active circle:first-of-type {transform:translateX(-5px)}
+.settings:active circle:last-of-type {transform:translateX(5px)}
+.close:active svg {transform:rotate(90deg)}
+.sound path {transform-origin:center; transform-box:fill-box}
+.sound[aria-pressed=true] path {animation:level .42s ease-in-out infinite alternate}
+.sound[aria-pressed=true] path:nth-child(even) {animation-duration:.31s; animation-delay:-.24s}
+.sound[aria-pressed=true] path:nth-child(3) {animation-duration:.53s; animation-delay:-.32s}
+@keyframes level {from {transform:scaleY(.34)} to {transform:scaleY(1.08)}}
+:is(.cities button,.reset,.git,.language button,.ticker a,nav a,.game[href],.back):active {transform:scale(.96)}
+.brand:active svg {transform:rotate(-15deg) scale(.87)}
+@media (prefers-reduced-motion:reduce) {
+    .hint .spin-hint, .strap-loop {display:none}
+    .ribbon {visibility:hidden}
+}
+.primary {position:relative; isolation:isolate; overflow:hidden}
+.primary::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(110deg,transparent 30%,#fff5,transparent 65%);
+    transform:translateX(-105%); transition:transform .65s;
+}
+.primary:is(:hover,:focus-visible,:active)::before {transform:translateX(105%)}
+.github,.projection .follow svg {transition:transform .32s cubic-bezier(.2,.74,.25,1.25)}
+a:is(:hover,:focus-visible,:active) .github {transform:rotate(-12deg) scale(1.1)}
+.projection .follow:is(:hover,:focus-visible,:active) svg {transform:rotate(60deg)}
+.back:is(:hover,:focus-visible) {transform:translateX(-4px)}
+.options label:active span {transform:scale(.94)}
+.options span {transition:color .22s,transform .15s}
+.project,.game {
+    position:relative;
+    background:radial-gradient(450px circle at var(--spot-x,-500px) var(--spot-y,-500px), color-mix(in srgb,var(--accent) 14%,transparent), transparent), var(--panel);
+}
+.game {transition:transform .35s,box-shadow .35s}
+.game:is([href],.has-play):is(:hover,:focus-within) {transform:translateY(-6px); box-shadow:0 16px 46px #0002}
+.game[href]:active {transform:translateY(2px) scale(.985)}
+@media (max-width:760px) {
+    .waves {mask-image:linear-gradient(transparent 42%,#000 67%,#000 90%,transparent)}
+    .hint small {font-size:11px}
+    .hanger {--entry-y:-73%}
+    .ribbon {height:47%; mask-image:linear-gradient(transparent 66%,black 85%)}
+}
+
+/* 投影由屏幕原点展开，前后翻页沿用同一组图片。背景只在开合时淡入淡出。 */
+.projection {
+    --signal:#20e47c;
+    width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0;
+    overflow:hidden; background:none; border-radius:0; box-shadow:none; color:#fff;
+}
+.projection::backdrop {background:radial-gradient(ellipse at 50% 60%,#07121ca6,#040710e8); backdrop-filter:none}
+.projection.closing,.projection.closing::backdrop {transition-duration:.32s; pointer-events:none}
+.projection-stage {
+    --card:min(43vw,42dvh,280px);
+    --cx:clamp(calc(var(--card) * 1.07),var(--x),calc(100vw - var(--card) * 1.07));
+    --cy:clamp(calc(var(--card) * .67 + 64px),var(--y),calc(100dvh - var(--card) * .67 - 158px));
+    --fold:translate(calc(var(--x) - var(--cx)),calc(var(--y) - var(--cy))) rotate(-8deg) scale(var(--fold-scale,.48));
+    position:absolute; width:var(--card); aspect-ratio:3/4; translate:-50% -50%;
+    left:var(--cx); top:var(--cy);
+}
+.projection .close {
+    position:absolute; z-index:1; bottom:calc(100% + 6px); right:-41%; margin:0;
+    background:#141b28; border:1px solid #ffffff38;
+}
+.projection .close svg {width:18px}
+.screen-viewer {position:absolute; inset:0 -56%; touch-action:none; user-select:none; -webkit-user-select:none}
+/* 投影和光环只负责绘制，翻页、选用和关闭由各自的按钮接收点击。 */
+.projection-cards {position:absolute; z-index:0; pointer-events:none; width:calc(100% / 2.12); inset-block:0; margin:auto; inset-inline:0; transition:transform .18s ease-out}
+.screen-viewer:active .projection-cards {transition:none}
+.projection-cards::before {
+    content:""; position:absolute; inset:-36% -77%; pointer-events:none;
+    background:radial-gradient(ellipse,#20e47c3b, #7874ff29 48%, transparent 71%);
+}
+.projection-cards::after {
+    content:""; position:absolute; inset:-21% -55%; border:1px solid var(--signal);
+    border-radius:50%; animation:energy .65s ease-out both;
+}
+@keyframes energy {from {opacity:.8; transform:scale(.22)} to {opacity:0; transform:scale(1.25)}}
+.prism {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:9% / 7%;
+    background:linear-gradient(138deg,#2a3f4b,#111725 62%,#383059);
+    box-shadow:0 16px 38px #01020a88,0 0 0 1px #d5e8ff99;
+    opacity:0; transform:var(--fold);
+    transition:transform .42s cubic-bezier(.18,.81,.24,1.1),opacity .26s;
+}
+.prism img {transition:opacity .18s}
+.prism:not([data-state=ready]) img {opacity:0}
+.prism:not([data-state=ready])::before {
+    content:"•••"; position:absolute; inset:0; display:grid; place-content:center;
+    color:var(--signal); font:24px var(--mono); letter-spacing:.12em;
+}
+.prism[data-state=failed]::before {content:"↻"; font-size:36px}
+.prism[data-slot="0"] {z-index:2}
+.prism[data-slot="-1"],.prism[data-slot="1"] {z-index:1}
+.spread:not(.closing) .prism {transform:scale(.56) translateY(8%)}
+.spread:not(.closing) .prism[data-slot="0"] {transform:none; opacity:1}
+.spread:not(.closing) .prism[data-slot="-1"] {opacity:.82; transform:translate(-65%,4%) perspective(850px) rotateY(32deg) rotateZ(-11deg) scale(.76)}
+.spread:not(.closing) .prism[data-slot="1"] {opacity:.82; transform:translate(65%,4%) perspective(850px) rotateY(-32deg) rotateZ(11deg) scale(.76)}
+.closing .prism {transition-duration:.3s; transition-timing-function:cubic-bezier(.55,0,.8,.5)}
+.closing .prism[data-slot="0"] {opacity:1}
+.prism::after {content:""; position:absolute; inset:0; background:#05071d50}
+.prism[data-slot="0"]::after {
+    background:linear-gradient(112deg,transparent 29%,#eaffff6b 47%,transparent 58%);
+    animation:sweep .64s ease-out both;
+}
+@keyframes sweep {from {transform:translateX(-110%)} to {transform:translateX(110%)}}
+.projection .screen-viewer button {position:absolute; top:0; height:100%; display:grid; place-items:center}
+.screen-viewer .apply {left:26.4%; width:47.2%; border-radius:9% / 7%}
+.screen-viewer .previous,.screen-viewer .next {width:26.4%}
+.screen-viewer .next {right:0}
+.screen-viewer svg {width:32px; height:32px; padding:6px; background:#07091999; border:1px solid #ffffff52; border-radius:50%; transition:transform .18s; pointer-events:none}
+.closing .screen-viewer button,.closing .projection-stage .close {opacity:0; transition:opacity .14s}
+.screen-viewer button:active svg {transform:scale(.79)}
+.projection-info {
+    position:absolute; top:calc(100% + 23px); width:max-content; left:50%; translate:-50% 0;
+    max-width:94vw; text-align:center; text-shadow:0 1px 6px #040615; transition:transform .28s,opacity .24s;
+}
+.projection.closing .projection-info {opacity:0; transform:translateY(-15px); transition-duration:.15s}
+.screen-steps {display:flex; justify-content:center; gap:6px; margin-bottom:13px}
+.screen-steps i {width:14px; height:3px; border-radius:3px; background:#ffffff52; transition:transform .22s,background .22s}
+.screen-steps .current {background:var(--signal); transform:scaleX(1.27); box-shadow:0 0 10px #20e47c80}
+.screen-caption {font:650 15px/1.5 var(--mono); letter-spacing:.03em}
+.screen-tip {display:grid; place-items:center; color:#d2d7e6; font-size:13px; min-height:33px}
+.projection .follow {display:flex; align-items:center; justify-content:center; gap:6px; margin:2px auto 0; font-size:13px; min-height:40px; color:var(--signal)}
+.projection .follow svg {width:16px; height:16px}
+.projection .follow:active {transform:scale(.95)}
+@media (max-width:760px) {
+    /* 起点跟随摆动中的屏幕，展开后让两边的画面留出相同的触摸空间。 */
+    .projection-stage {--cx:50vw}
+}
+@media (max-height:480px) {
+    .projection-stage {--card:40dvh; --cy:41dvh}
+    .projection .close {right:-75%; bottom:88%}
+    .projection-info {top:calc(100% + 7px)}
+    .screen-steps {display:none}
+    .screen-caption,.screen-tip,.projection .follow {min-height:24px; font-size:12px}
+}
+@media (min-width:761px) {
+    .waves {
+        mask-image:radial-gradient(ellipse 38% 45% at 20% 50%,#0001 45%,#000 99%),
+            linear-gradient(transparent 0%,#000 19%,#000 85%,transparent);
+        mask-composite:intersect;
+    }
+}
+
+
+/* 每个作品独立占据一幕，面板按文档顺序叠放，切换仍由浏览器滚动驱动。 */
+.workshop {width:100%; padding-top:4svh; padding-bottom:6vh}
+.workshop .section-title,.workshop details {width:min(84%,1260px); margin-inline:auto}
+.workshop .section-title {font-size:clamp(36px,4.5vw,68px); margin-bottom:3svh}
+.scene {
+    position:relative; width:min(95%,1660px); margin:0 auto 11vh;
+    /* 卡片会吸顶和移动，用它恢复滚动位置会把动画位移算进页面偏移。 */
+    overflow-anchor:none;
+    scroll-margin-top:5vh; perspective:1600px;
+}
+.scene:last-of-type {margin-bottom:0}
+.scene .project {
+    scroll-margin-top:5vh;
+    min-height:max(580px,86svh); grid-template-columns:45% 55%; margin:0;
+    border:1px solid #b8c5ff26; transform-origin:50% 0; isolation:isolate;
+    border-radius:clamp(22px,3vw,48px); color:#f7f8ff; --dim:#cacedd; --contrast:#fff;
+    box-shadow:0 18px 75px #03051721;
+}
+.scene .copy {padding:6vw 0 6vw min(6vw,118px); z-index:2}
+.scene .label {font:550 clamp(13px,1vw,16px) var(--mono); color:var(--tone,#dddfff); letter-spacing:.08em}
+.scene .copy h3 {
+    font-size:clamp(42px,4.8vw,80px); letter-spacing:-.055em; max-width:5.25em;
+    margin-top:.52em; text-wrap:wrap; line-height:1.14;
+}
+.scene .copy p:not(.label) {margin-top:1.5em; max-width:23em; font-size:clamp(16px,1.2vw,20px)}
+.scene .more {background:#ffffff12; border:1px solid #ffffff40; border-radius:40px; padding:13px 24px; margin-top:2em}
+.scene .more:hover,.scene a:hover .more {background:white; color:#151521}
+.scene .more.pending {background:none; border:none; padding:0}
+.firmware-links {display:flex; align-items:center; flex-wrap:wrap; column-gap:clamp(12px,2vw,28px)}
+.scene .firmware-links a:first-child {color:#05261e; background:var(--tone)}
+.scene .firmware-links a:first-child:hover {background:#fff}
+.scene .firmware-links a:last-child {background:none; padding-inline:0; border-color:transparent; color:#e0f2ef}
+.scene .firmware-links a:last-child:hover {color:var(--tone)}
+.firmware-links a {white-space:nowrap}
+.scene #passport {
+    --tone:#72f7ca;
+    background:radial-gradient(ellipse at 73% 40%,#126357 0%,#0a3637 28%,transparent 61%),
+        linear-gradient(120deg,#060d17,#0d212d);
+}
+.radio-demo {padding:0; height:100%; position:relative; isolation:isolate; min-height:530px; overflow:clip}
+.radio-ticks,.radio-rings {
+    position:absolute; width:124%; height:auto; aspect-ratio:1; z-index:-1; opacity:.6; pointer-events:none;
+    stroke-linecap:butt; stroke-width:1;
+}
+.radio-ticks {stroke:#96ffe4; animation:spin 80s linear infinite}
+.radio-rings {stroke:#c8fff1; animation:sonar 4s ease-in-out alternate infinite}
+.radio-rings circle {r:var(--radius)}
+@keyframes sonar {to {scale:1.16; opacity:.25}}
+/* 手机滚动时避免在透视卡片上再合成两块大图。每次把虚线平移一个刻度，波纹只改变半径和线条透明度。 */
+@media (max-width:760px) {
+    .radio-ticks,.radio-rings {animation:none}
+    .radio-ticks circle {--step:-6.493; animation:tune .44s linear infinite}
+    .radio-ticks circle + circle {--step:-8.343}
+    .radio-rings {overflow:visible}
+    .radio-rings circle {animation:pulse-ring 4s ease-in-out alternate infinite}
+}
+@keyframes tune {to {stroke-dashoffset:var(--step)}}
+@keyframes pulse-ring {to {r:calc(var(--radius) * 1.16); stroke-opacity:.0625}}
+.dock,.flight {aspect-ratio:605/931; pointer-events:none; transform-origin:50% 7%}
+.dock {position:absolute; top:7%; left:35%; width:min(44%,37svh,340px); transform:rotate(13deg)}
+.flight {position:absolute; z-index:4; top:0; left:0; transform-origin:0 0}
+.radio-demo small {position:absolute; bottom:4%; left:0; width:100%; text-align:center; color:#d4efe5; font-size:clamp(11px,1.1vw,14px)}
+.scene #xtv {background:#080c17; --tone:#efc1ff}
+@media (min-width:761px) {
+    .scene #xtv h3 {max-width:4.2em; text-wrap:balance}
+}
+.scene #xtv::before {content:""; position:absolute; inset:-55px; z-index:-1; background:linear-gradient(98deg,#0b0b17 2%,#121322da 40%,#1a172255),radial-gradient(ellipse at 80% 45%,#ab755c,#333448 40%,#121221 74%)}
+.scene .tv-art {position:relative; padding:0 12% 0 2%; background:none; display:grid; perspective:1200px}
+.scene .tv-art .cover {
+    border:6px solid #06080d; outline:1px solid #d8d4ff70;
+    border-radius:10px; box-shadow:5px 36px 60px #000b, 5px 5px 100px #e8b9ff45;
+    transform:rotateY(-13deg) rotateX(4deg); transform-style:preserve-3d;
+}
+.scene .tv-art .cover::before {
+    content:""; position:absolute; inset:0; z-index:2; background:linear-gradient(110deg,transparent 20%,#ffffff31,transparent 80%);
+    transform:translateX(var(--gloss,0%));
+}
+.scene .games-teaser {background:#080d29; --tone:#f8bcff}
+.scene .games-teaser .cover {position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; z-index:-1}
+.scene .games-teaser .cover::after {content:""; position:absolute; inset:0; background:linear-gradient(90deg,#060b20ee 2%,#0b123997 40%,transparent 75%),linear-gradient(transparent 64%,#04091b99)}
+.scene .games-teaser img {object-position:76% center}
+.scene .games-teaser .copy h3 {font-size:clamp(46px,6.1vw,96px); text-shadow:0 5px 55px #abc5ff40}
+.scene .games-teaser p:not(.label) {color:#e2e6fc}
+.scene .games-teaser .more {background:white; color:#10142c}
+.scene .games-teaser:hover .more {background:#d5d7ff; transform:translateX(6px)}
+.scene .games-teaser::before {
+    content:""; position:absolute; top:8%; left:77%; width:180px; height:2px;
+    background:linear-gradient(90deg,white,transparent); box-shadow:-4px 0 10px #aae3ff;
+    transform:rotate(-32deg); animation:meteor 4.6s infinite ease-in;
+}
+@keyframes meteor {0%,10% {opacity:0} 13% {opacity:1} 27%,100% {opacity:0; transform:translate(-35vw,22vw) rotate(-32deg)}}
+@media (min-height:680px) and (min-width:761px) {
+    .rolling .scene {position:sticky; top:7svh}
+}
+@media (max-width:1080px) {
+    .scene .copy {padding-left:5vw}
+    .scene .copy h3 {font-size:clamp(36px,4.75vw,58px)}
+    .scene .radio-panel {width:calc(87% - env(safe-area-inset-right)); min-width:0; padding:12px}
+    .station {padding:11px 10px; column-gap:3px}
+    .station .radio-name,.station output {font-size:10px}
+    .frequency {font-size:clamp(27px,8vw,34px)}
+    .dial-readout {gap:4px; font-size:10px}
+    .meter {height:19px; gap:2px}
+    .meter i {width:3px}
+    .cities button {font-size:12px}
+    .workshop .section-title {width:88%}
+}
+@media (max-width:760px) {
+    .scene {margin-bottom:7vh; width:93%}
+    .scene .firmware-links .more {gap:5px; font-size:clamp(13px,3.7vw,14px); padding-inline:14px}
+    .scene .firmware-links .more:last-child {padding-inline:0}
+    .firmware-links svg {width:16px; height:16px}
+    .scene .project {grid-template-columns:1fr; min-height:max(670px,86svh); align-content:center}
+    .scene .copy {padding:36px 7% 16px}
+    .scene .copy h3,.scene .games-teaser .copy h3 {font-size:clamp(29px,7.5vw,46px); max-width:none; letter-spacing:-.045em}
+    .scene .copy p:not(.label) {margin-top:16px; font-size:15px; line-height:1.75}
+    .scene .more {font-size:14px; padding:10px 16px; margin-top:18px}
+    .dock {width:166px; top:auto; bottom:134px; left:41%}
+    /* 电台两侧留出间距，右下角的回顶按钮始终避开旋钮、滑块和城市键。 */
+    .scene .radio-panel {width:min(90%,376px,100vw - 72px - 2 * env(safe-area-inset-right)); left:50%; translate:-50% 0; bottom:42px; padding:13px}
+    .scene .radio-demo small {bottom:9px}
+    .scene .games-teaser {align-content:end; min-height:max(512px,86svh)}
+    .scene .project {box-shadow:0 8px 22px #0305171a}
+    .scene .tv-art .cover {box-shadow:2px 8px 16px #0008}
+    /* 横图保留实际宽度，穿屏时可以先看到全景。竖屏让两个人都留在文案上方。 */
+    .scene .games-teaser .cover img {
+        --focus-x:94%;width:auto;min-width:100%;max-width:none;aspect-ratio:1672/941;height:73%;
+        top:0;left:var(--focus-x);translate:calc(-1 * var(--focus-x)) 0;object-position:var(--focus-x) center;
+    }
+    .scene .games-teaser .cover::after {background:linear-gradient(transparent 46%,#090c2433 60%,#090c24ed 70%,#090c24 73%)}
+    .scene .games-teaser .copy {padding-bottom:48px}
+    .scene .games-teaser .copy h3 {font-size:42px}
+    .scene .games-teaser .more {margin-top:20px}
+}
+@media (max-width:760px) and (max-height:680px) {
+    .scene .games-teaser .cover img {height:62%}
+    .scene .games-teaser .cover::after {background:linear-gradient(transparent 35%,#090c2433 51%,#090c24 62%)}
+    :root[lang=en] .scene .games-teaser .copy h3 {font-size:clamp(25px,8.5vw,34px)}
+}
+@media (prefers-reduced-motion:reduce) {
+    .scene .games-teaser::before {display:none}
+}
+[data-still] .scene .games-teaser::before {display:none}
+
+/* 只在卡片经过目标位置时抵消滚动，避免大面积深色吸顶层延伸到 Safari 工具栏。 */
+@media (min-width:761px) { .rolling .scene.tv-stage {position:sticky} }
+@keyframes pin-card {
+    from {translate:0 var(--pin-from)}
+    to {translate:0 var(--pin-to)}
+}
+@media (max-width:760px) {
+    .rolling .scene {scroll-margin-top:7svh}
+    .rolling .scroll-pin:not(.games-teaser),.rolling .scroll-pin.through-screen {
+        animation:pin-card linear;
+        animation-timeline:scroll(root);
+        animation-range:var(--pin-start) var(--pin-end);
+    }
+}
+.scene.tv-stage .tv-art .cover::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(0deg,transparent 44%,#babaff55 49%,#ffffffd9 50%,#babaff55 51%,transparent 56%);
+    opacity:var(--scan,0);
+}
+.scene .games-teaser.through-screen .cover::after {opacity:var(--text-shade)}
+/* 进度由滚动逐帧设置。链接和封面的常规悬停过渡会让图像落后于屏框。 */
+.rolling .scene .games-teaser,.rolling .scene .games-teaser .cover img {transition:none}
+.scene .games-teaser.through-screen::before {display:none}
+
+/* 锚点下保留造物间标题，按可用高度分配电台与工牌的空间。 */
+@media (min-width:761px) {
+    .scene #passport {min-height:max(550px,76svh)}
+}
+@media (max-width:760px) {
+    .workshop {padding-top:3svh}
+    .workshop .section-title {margin-bottom:2.5svh}
+    .scene #passport {min-height:81svh; grid-template-rows:auto 1fr}
+    .scene #passport .copy {padding:26px 7% 10px}
+    .scene #passport .radio-demo {min-height:390px}
+}
+@media (max-width:760px) and (max-height:789px) {
+    .workshop {padding-top:14px}
+    .workshop .section-title {font-size:29px; margin-bottom:14px}
+    .scene #passport .copy {padding:18px 6% 4px}
+    .scene #passport .copy h3 {font-size:clamp(23px,6.7vw,30px);margin-top:6px}
+    .scene #passport .copy p:not(.label) {font-size:14px;line-height:1.55;margin-top:8px}
+    .scene #passport .more {margin-top:9px;padding:7px 14px}
+    .scene #passport .radio-demo {min-height:338px}
+    .scene #passport .dock {width:136px;bottom:133px}
+    .scene .radio-panel {padding-block:10px;bottom:37px}
+    .scene .radio-demo small {bottom:7px}
+}
+
+.radio-panel .dial {touch-action:none;cursor:grab}
+.radio-panel .dial:active {cursor:grabbing}
+.radio-panel:has(.dial:active) :is(.needle,.dial span) {transition:none}
+.radio-panel.searching .radio-name::before {background:#fcb356;box-shadow:0 0 8px #fcac51}
+.radio-panel .speaker {gap:5px;min-height:26px;margin-block:-6px;position:relative}
+.speaker::before {transition:background-color .22s,box-shadow .22s,transform .22s}
+.speaker[aria-pressed=false]::before {background:#829991;box-shadow:none;transform:scale(.82)}
+.speaker::after {content:"";width:8px;height:9px;background:currentColor;clip-path:polygon(0 0,33% 16%,33% 16%,67% 33%,67% 33%,100% 50%,100% 50%,0 100%);transition:clip-path .23s}
+.speaker[aria-pressed=true]::after {clip-path:polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%)}
+.speaker:active {transform:scale(.93)}
+.station:has(.speaker[aria-pressed=true]) .meter i[style] {height:100%}
+.radio-meter {transform-origin:bottom}
+@media(max-width:359px) { .station .speaker {font-size:9px;gap:3px} .cities button {font-size:11px} }
+@media(max-width:760px) {
+    :root[lang=en] .cities {grid-template-columns:7fr 6fr 8fr 8fr; gap:4px}
+    :root[lang=en] .cities button {font:600 clamp(9px,2.85vw,12px)/1 Arial,sans-serif; letter-spacing:-.02em}
+}
+
+
+@media(max-width:359px) {
+    .scene #passport .copy .label {font-size:10px;letter-spacing:0}
+    .scene #passport .copy p:not(.label) {font-size:13px;line-height:1.4}
+}
+
+@media(max-width:760px) and (max-height:620px) {
+    .workshop {padding-top:4px}
+    .workshop .section-title {margin-bottom:6px}
+    .scene #passport .copy {padding-top:12px}
+    .scene #passport .radio-demo {min-height:314px}
+    .scene #passport .dock {width:118px}
+    .scene .games-teaser .copy {padding-bottom:28px}
+    .scene .games-teaser .copy p:not(.label) {font-size:14px;line-height:1.5}
+}
+/* 页头小猫和时间滑块共用首屏主题色。 */
+.brand .cat-eyes {transform-box:fill-box;transform-origin:center;transition:translate .12s}
+.brand .cat-spark {transform-box:fill-box;transform-origin:center}
+@keyframes blink {0%,89%,95%,100% {scale:1} 92% {scale:1 .18}}
+@keyframes star-drift {50% {transform:translate(8px,-4px) rotate(45deg);opacity:.42}}
+@keyframes snooze {50% {translate:0 2px}}
+.brand:not(.asleep) .cat-eyes {animation:blink 5.7s infinite}
+.brand.asleep .cat-eyes {scale:1 .22}
+.brand.asleep .cat-spark {animation:star-drift 3s steps(5) infinite}
+.brand.asleep svg {animation:snooze 3s ease-in-out infinite}
+/* 只暂停装饰。工牌入场、穿屏定位和触控反馈继续按各自的时间线运行。 */
+.header.motion-paused :is(.cat-eyes,.cat-spark,.brand svg,.sound path),
+.hero.motion-paused :is(.hello,.hint) svg,
+.hero.motion-paused .scrub::after,
+.ticker.motion-paused .live::before,
+.games-teaser.motion-paused::before,
+.radio-demo.motion-paused :is(.radio-ticks,.radio-rings,circle) {animation-play-state:paused}
+/* 透明区域全部穿透，只有宠物、星星和工具按钮接收触摸。 */
+.cat-guest {
+    position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    z-index:5;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.cat-buddy {position:absolute;top:0;left:0;width:clamp(132px,15vw,180px);aspect-ratio:1}
+.cat-tip {
+    position:absolute;left:97%;top:37%;width:max-content;max-width:42vw;
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px #14182418;
+    border-radius:14px 14px 14px 2px;padding:6px 11px;font-size:13px;
+    transform-origin:bottom left;
+    transition:opacity .16s,transform .3s cubic-bezier(.2,.9,.3,1.35),display .18s allow-discrete;
+}
+.cat-tip.left {left:auto;right:89%;border-radius:14px 14px 2px 14px;transform-origin:bottom right}
+.cat-tip[hidden] {opacity:0;transform:scale(.84) translateY(6px)}
+@starting-style { .cat-tip:not([hidden]) {opacity:0;transform:scale(.72) translateY(6px)} }
+.cat-guest canvas {display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.kitten,.cat-toy {position:absolute;pointer-events:auto;touch-action:pinch-zoom;cursor:grab}
+.kitten {inset:21% 10% 13% 17%;border-radius:30%}
+.cat-toy {top:0;left:0;width:44px;height:44px;transition:none;display:grid;place-items:center}
+.cat-toy canvas {width:clamp(24px,2.4vw,30px);height:auto;filter:drop-shadow(0 2px 4px #ffb92d55)}
+.kitten:active,.cat-toy:active {cursor:grabbing}
+.cat-tools {
+    position:absolute;left:14%;top:-30px;display:flex;align-items:center;
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:50px;box-shadow:0 3px 12px #14182418;opacity:0;visibility:hidden;
+    transition:opacity .18s,translate .18s,visibility 0s .18s;translate:0 6px;
+}
+.cat-tools button {display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.cat-tools svg {width:17px;height:17px}
+.cat-tools button:active {scale:.85}
+.cat-voice svg {transition:transform .24s}
+.cat-voice[aria-pressed=false] svg {transform:scale(.88) rotate(-10deg)}
+.cat-toy canvas {transition:transform .24s}
+.cat-toy:is(:focus-visible,:active) canvas {transform:scale(1.22) rotate(14deg)}
+.cat-voice[aria-pressed=true] {color:var(--contrast)}
+.cat-voice[aria-pressed=true] .muted,.cat-voice[aria-pressed=false] .audible {display:none}
+.cat-guest:is(.interacting,:has(:focus-visible)) .cat-tools,.cat-tools:focus-within {
+    opacity:1;visibility:visible;pointer-events:auto;translate:none;transition-delay:0s;
+}
+.cat-close:hover {transform:rotate(90deg);color:var(--contrast)}
+@media (hover:hover) {
+    .cat-toy:hover canvas {transform:scale(1.22) rotate(14deg)}
+    .cat-guest:hover .cat-tools {opacity:1;visibility:visible;pointer-events:auto;translate:none;transition-delay:0s}
+}
+@keyframes hint-time {12%,32% {transform:translateX(-9px)} 22%,42% {transform:translateX(5px)} 55% {transform:none}}
+.scrub:not(:hover,:focus-visible,.changing)::after {animation:hint-time 2.1s 3.5s 2}
+.workbench {margin:22px 0 0;font-size:15px}
+.workbench div {display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 0;border-top:1px solid var(--line)}
+.workbench dt {min-width:6em;color:var(--dim)}
+.workbench dd {margin:0}
+.workbench a,.reset {
+    color:var(--contrast);background:linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
+    transition:background-size .24s,transform .18s;
+}
+:is(.workbench a,.reset):is(:hover,:focus-visible,:active) {background-size:100% 1px}
+.back-to-top .scroll-ring {position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;stroke:currentColor;pointer-events:none}
+.scroll-ring circle {stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1}
+.back-to-top:hover .scroll-ring {transform:none}
+
+/* 原生同源转场保持链接、浏览历史和后退手势，旧浏览器保留页面自身的进场。 */
+.light-ripple {position:fixed;inset:0;z-index:-1;pointer-events:none}
+.light-ripple > div {position:absolute;inset:0}
+@view-transition {navigation:auto}
+@keyframes arrive-page {from {opacity:0;transform:translateY(12px)}}
+@keyframes depart-page {to {opacity:0;transform:translateY(-10px)}}
+::view-transition-old(root) {animation:depart-page .22s ease-in both}
+::view-transition-new(root) {animation:arrive-page .34s ease-out both}
+:root[data-still]::view-transition-group(*),:root[data-still]::view-transition-old(*),:root[data-still]::view-transition-new(*) {animation:none}
+@media(prefers-reduced-motion:reduce) {
+    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none}
+}

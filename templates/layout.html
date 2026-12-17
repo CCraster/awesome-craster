@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c13">
+    <title data-en="{{englishTitle}}">{{title}}</title>
+    <meta name="description" data-en-content="{{englishDescription}}" content="{{description}}">
+    <link rel="canonical" href="https://craster.top/{{sharePath}}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Craster">
+    <meta property="og:url" content="https://craster.top/{{sharePath}}">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:image" content="https://craster.top/images/share-{{previewImage}}.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{title}}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="{{base}}mark.svg">
+    <script>{{appearance}}</script>
+    <style>{{commonStyles}}</style>
+    <script src="{{base}}site.js" defer fetchpriority="high"></script>
+    {{pageAssets}}
+</head>
+<body id="home">
+    <header class="header wrap">
+        <a class="brand" href="{{home}}" aria-label="Craster 首页" data-en-aria-label="Craster home">{{mark}}Craster</a>
+        <nav aria-label="主导航" data-en-aria-label="Main navigation" id="navigation">
+{{navigation}}
+        </nav>
+        <div class="utilities">
+            <div class="language" role="group" aria-label="语言" data-en-aria-label="Language" hidden>
+                <button type="button" lang="zh-CN" aria-pressed="true" aria-label="简体中文" title="简体中文">中</button>
+                <button type="button" lang="en" aria-pressed="false" aria-label="English" title="English">EN</button>
+            </div>
+            <button class="icon-button sound" type="button" aria-label="开启背景音乐" title="开启背景音乐" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4"/><path d="M7.5 5v14"/><path d="M12 3v18"/><path d="M16.5 7v10"/><path d="M21 10v4"/></svg>
+            </button>
+            <button class="icon-button settings" type="button" aria-label="偏好设置" title="偏好设置" data-en-title="Preferences" data-en-aria-label="Preferences" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>
+            </button>
+            <button class="icon-button menu" type="button" aria-controls="navigation" aria-expanded="false" aria-label="展开导航">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18"/><path d="M3 16h18"/></svg>
+            </button>
+        </div>
+    </header>
+{{content}}
+    <footer class="wrap">
+        <span>© 2026 Craster</span>
+        <a class="source-link" href="https://github.com/CCraster/awesome-craster" target="_blank" rel="noopener" data-en="Source on GitHub">本站源码 <svg viewBox="0 0 24 24" aria-hidden="true" class="arrow"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </footer>
+    <a class="back-to-top" href="#home" title="回到顶部" aria-label="回到顶部" data-en-title="Back to top" data-en-aria-label="Back to top">
+        <svg class="scroll-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="1"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 21V8m-6 6 6-6 6 6"/></svg>
+    </a>
+    <dialog id="preferences" aria-labelledby="preference-title">
+        <div class="dialog-title">
+            <h2 id="preference-title" data-en="Preferences">偏好设置</h2>
+            <button type="button" class="icon-button close" aria-label="关闭" data-en-aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        </div>
+        <fieldset>
+            <legend data-en="Lighting">页面光线</legend>
+            <div class="options">
+                <label><input type="radio" name="light" value="auto"><span data-en="Auto">随时间</span></label>
+                <label><input type="radio" name="light" value="day"><span data-en="Day">白天</span></label>
+                <label><input type="radio" name="light" value="sunset"><span data-en="Dusk">黄昏</span></label>
+                <label><input type="radio" name="light" value="night"><span data-en="Night">夜晚</span></label>
+            </div>
+        </fieldset>
+        <label class="toggle" data-en="Background music">背景音乐 <input type="checkbox" id="music"></label>
+        <label class="toggle" data-en="Reduce motion">减少动态效果 <input type="checkbox" id="still"></label>
+        <p class="help" data-en="Auto follows your local time. If music is on, you may need to tap the page to resume playback after a refresh.">{{help}}</p>
+        <button type="button" class="reset" data-en="Reset preferences">恢复默认值</button>
+    </dialog>
+    <div class="notice" role="status"></div>
+    <script>{{language}}</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "craster-homepage",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check public/appearance.js && node --check public/language.js && node --check public/site.js && node --check public/music.js && node --check public/television.js && node --check public/personality.js && node --check public/companion.js && node --check public/arcade.js && node --check public/passport.js && node --check public/details.js && node --check public/transitions.js && node --check public/motion.js && node --test",
+    "build:pages": "node build.mjs"
+  }
+}

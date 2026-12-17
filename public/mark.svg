@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" color="#0a9e52" aria-hidden="true">
+    <g shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 20H20V26H26V32H32V38H62V32H68V26H74V20H86V50H92V74H86V80H80V86H14V80H8V74H2V50H8Z"/>
+        <g fill="#0a1721">
+            <g class="cat-eyes"><path d="M21 50H30V65H21Z M61 50H73V56H79V62H67V56H61Z M55 56H61V62H55Z"/></g>
+            <path d="M40 65H52V71H46V77H40Z"/>
+        </g>
+        <path class="cat-spark" fill="#ffba37" d="M50 4H56V10H62V16H56V22H50V16H44V10H50Z"/>
+    </g>
+</svg>

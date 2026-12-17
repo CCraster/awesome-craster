@@ -1,0 +1,118 @@
+/* 坐标系按 605 × 931 正视图建立。机身绕顶部挂孔旋转，所有面共享同一透视中心。 */
+.device {aspect-ratio:605/931; overflow:visible}
+.shell-preview,.dock,.flight {--shell-preview:url(../previews/passport.webp)}
+.shell-preview {position:absolute; inset:0; z-index:-1; background:var(--shell-preview) center/100% 100% no-repeat}
+.device .shell {width:100%; aspect-ratio:605/931; opacity:0; transition:opacity .22s ease-out}
+.device .shell.loaded {opacity:1}
+.shell.loaded + .shell-preview {opacity:0; visibility:hidden; transition:opacity .12s .1s, visibility 0s .22s}
+:is(.dock,.flight) .shell:not(.loaded) {content:var(--shell-preview); width:100%; aspect-ratio:605/931}
+.passport-back:not(.loaded) {content:url(../previews/passport-back.webp)}
+.display .day,[data-light=day] .photo:not(.fixed),.photo:has(.day.chosen) {--preview:url(../previews/day.webp)}
+.display .sunset,[data-light=sunset] .photo:not(.fixed),.photo:has(.sunset.chosen) {--preview:url(../previews/sunset.webp)}
+.display .night,:root:is([data-light=night],:not([data-light])) .photo:not(.fixed),.photo:has(.night.chosen) {--preview:url(../previews/night.webp)}
+.display .photo img,.device .photo {background:var(--preview) 91% center/cover; color:transparent}
+.display .photo img:not([src]) {content:var(--preview)}
+/* 预览和原图保持相同的取景。拖动时间滑块时由滑块直接控制混合比例。 */
+:root:not(.previewing) .device .photo img {transition:opacity .22s ease-out}
+:root:not(.previewing) .device .photo img:not(.loaded) {opacity:0}
+.passport-scene {
+    position:absolute; left:0; top:0; width:605px; height:931px; pointer-events:none;
+    transform-origin:0 0; transform:scale(var(--model-scale));
+}
+.passport-body {
+    position:absolute; inset:0;
+    --pose:perspective(var(--camera)) translateY(calc(-1 * var(--pivot)))
+        rotateX(var(--pitch)) rotateY(var(--yaw)) translateY(var(--pivot)) scaleY(var(--height-scale));
+}
+.passport-front,.passport-back,.rim,.lcd,.rear-tray,.strap-loop {
+    position:absolute; top:50%; left:50%; display:block; pointer-events:none;
+    transform-origin:0 0; transform:var(--pose) translateZ(var(--offset,0px)) var(--plane) scaleX(var(--side-scale,1)) translate(-50%,-50%);
+}
+.passport-front,.passport-back {width:100%; height:100%}
+.passport-front {--plane:translateZ(calc(var(--depth) / 2))}
+.passport-back {--plane:rotateY(180deg) translateZ(calc(var(--depth) / 2))}
+.strap-loop {
+    width:calc(var(--depth) + 12px); aspect-ratio:1;
+    background:linear-gradient(#052c2266,#001d16a8),var(--accent);
+}
+/* 侧面只画机身上方的折边和贴着前后盖的两条布边，留出中间的金属外壳。 */
+.strap-loop.binding {
+    clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - 6px) 100%,calc(100% - 6px) 50%,6px 50%,6px 100%,0 100%);
+}
+.strap-loop.webbing {
+    border-radius:4px 4px 8px 8px;
+    background:linear-gradient(180deg,#0002,transparent 22% 68%,#011e17a6),var(--weave);
+    box-shadow:inset 0 2px 1px #ffffff45,0 2px 3px #07071a66;
+}
+.strap-loop.webbing::after {
+    content:""; position:absolute; inset:12% 9% auto; height:9%;
+    border-block:2px dashed #042e2280;
+}
+.passport-front::before {
+    content:""; position:absolute; z-index:2; inset:2.6% 4.6%; border-radius:12% / 8%;
+    background:linear-gradient(110deg,transparent 33%,#dcf4ff06 38%,#ecf2ff30 49%,transparent 56%);
+    background-size:240% 100%; background-position:var(--shine,33%) 0;
+}
+.dock {--yaw:18deg; --pitch:-4deg}
+.device {filter:drop-shadow(2px 10px 9px #0303175c)}
+.dock::before {
+    content:""; position:absolute; inset:3% 6%; border-radius:12% / 8%;
+    box-shadow:2px 10px 16px #0303175c;
+}
+[data-light=day] .device {filter:drop-shadow(0 9px 10px #2822452b)}
+
+.rim {width:calc(var(--depth) + .9px)}
+.rim:is(.left,.right)::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(0deg,#e6eeff2b 0%,transparent 5% 10%,#e6eeff4a 10.5%,#03071286 11%,
+        transparent 12% 80%,#f4fcff21 90%,transparent 95%,#e6eeff1f);
+}
+.rim .key,.rim .port,.rim .indicator {position:absolute; z-index:1; left:21%; width:58%}
+.rim .key {
+    height:85px; border-radius:17px;
+    background:linear-gradient(95deg,#6c7481,#e5ebf2 11%,#656c74 21%,#444a50 45%,#252930 80%,#838990);
+    border:3px solid #b4bdc6;
+    box-shadow:0 0 0 3px #131519,0 0 0 6px #777c846e,4px 3px 9px #01020a;
+}
+.rim .key::before {content:""; position:absolute; left:32%; top:42%; width:30%; height:13%; border-radius:8px; background:#14191e}
+.rim .key-up {top:8px}
+.rim .key-down {top:110px}
+.rim .key-ok {top:344px}
+.rim .key-power {bottom:62px}
+.rim .indicator {bottom:286px; left:38%; width:24%; height:17px; background:#a2ffd0; box-shadow:0 0 18px #44fcac; border-radius:50%}
+.rim .port {
+    left:23%; top:43%; width:54%; height:88px; border:5px solid #afb3b7;
+    background:#06090e; border-radius:23px; box-shadow:0 0 0 4px #121416,0 0 0 7px #bec3c699;
+}
+.rim .port::before {content:""; position:absolute; inset:12px 39%; background:#626972; border-left:2px solid #babec6; border-radius:5px}
+
+/* 盖板展开时沿局部 Z 轴移动。外壁从前沿向后收，背面始终和后盖相接。 */
+.lcd,.rear-tray {display:none; width:100%; height:100%}
+.separated .passport-front {--offset:var(--gap)}
+.separated .passport-back,.separated .rear-tray {--offset:calc(-1 * var(--gap))}
+.separated .rim {
+    --side-scale:calc(1 - .42 * var(--open));
+    --offset:calc(-1 * var(--gap) - .21 * var(--depth) * var(--open));
+}
+.separated .passport-front > img {
+    clip-path:path(evenodd,"M0 0H605V931H0Z M156 137H381Q414 137 414 170V491Q414 525 381 525H156Q122 525 122 491V170Q122 137 156 137Z");
+    opacity:calc(1 - var(--open) * .24);
+}
+.separated .passport-front::before {
+    border:3px solid #dff8ffad; box-shadow:inset 0 0 0 5px #bef5ff40,8px 2px 0 #74818a;
+    opacity:var(--open);
+}
+.separated .lcd,.separated .rear-tray {display:block}
+.separated .rear-tray {
+    --plane:translateZ(calc(var(--depth) * (.5 - .42 * var(--open))));
+    opacity:min(1, calc(var(--open) * 6));
+    backface-visibility:hidden;
+}
+.rear-tray img {width:100%; height:100%}
+.lcd {--plane:translateZ(calc(var(--depth) * .5 * (1 - var(--open))))}
+.lcd-glass {
+    position:absolute; left:18%; top:13%; width:53%; height:46%; border-radius:40px;
+    background:linear-gradient(137deg,#5f7884,#12171e 9% 80%,#668697);
+    border:3px solid #cbf9ff; box-shadow:7px 1px 0 #627880,13px 3px 0 #17272d;
+    opacity:min(1,calc(var(--open) * 5));
+}

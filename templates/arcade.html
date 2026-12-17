@@ -1,0 +1,18 @@
+<main class="wrap library arcade">
+    <a class="back" href="../" data-en="← Back home">← 返回主页</a>
+    <div class="arcade-hero">
+        <picture>
+            <source media="(max-width:540px)" srcset="../images/night.webp">
+            <img src="../images/rooftop.webp" alt="" fetchpriority="high">
+        </picture>
+        <div class="arcade-heading">
+            <div class="arcade-sign" aria-hidden="true">{{sign}}</div>
+            <h1 class="section-title" data-en="Pick a game">游戏厅<span>.</span></h1>
+        </div>
+        <a class="recent-game" hidden><span data-en="Last played">上次玩过</span> <strong></strong> ↗</a>
+    </div>
+    <div class="games">{{cards}}</div>
+    <div class="boot" role="status" hidden>
+        {{mark}}<strong></strong><span data-en="Starting game">正在启动</span><i></i>
+    </div>
+</main>
