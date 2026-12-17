@@ -128,7 +128,9 @@
     settings.observe(prefs, {attributeFilter:['open']});
     settings.observe(document.documentElement, {attributeFilter:['data-still']});
 
-    // 霓虹点阵招牌交互：进页逐字启动、拍灯开关、全灭触发 1UP 金币雨，以及绿点/双击随机挑一局。
+    // 招牌和机台显示结果，独立的朗读区为读屏用户补充游戏名。
+    const lamp = $('.pick-lamp');
+    const announcement = $('.arcade-announcement');
     const signBox = $('.arcade-sign');
     const signSvg = signBox?.querySelector('svg');
     const signLetters = signSvg ? [...signSvg.querySelectorAll('.sign-letter')] : [];
@@ -145,8 +147,8 @@
         };
         const ns = 'http://www.w3.org/2000/svg';
         let signBusy = false;
-        let picking = false;
-        let lastPickedId = '';
+        let pickTimer = 0;
+        let lastPicked;
         let ambientTimer = 0;
 
         function renderMatrixMessage(text) {
@@ -210,14 +212,12 @@
         }
 
         function rebootArcadeSign() {
-            if (signBusy) return;
-            signBusy = true;
             renderMatrixMessage('INSERT COIN');
             if (typeof playArcadeSfx === 'function') playArcadeSfx('on');
             setTimeout(() => {
                 renderMatrixMessage('1UP!');
                 if (typeof playArcadeSfx === 'function') playArcadeSfx('1up');
-                notify(localize('1UP · 投币重启街机招牌！', '1UP · Arcade sign rebooted!'));
+                announcement.textContent = localize('1UP，街机招牌已重启', '1UP! Arcade sign rebooted!');
                 rainHeroCoins(7);
             }, 620);
             setTimeout(() => {
@@ -234,7 +234,7 @@
         }
 
         function toggleLetter(letter) {
-            if (signBusy || picking) return;
+            if (signBusy || pickTimer) return;
             const nowOff = letter.classList.toggle('is-off');
             if (!motionDisabled()) {
                 letter.classList.remove('spark');
@@ -243,6 +243,8 @@
             }
             if (typeof playArcadeSfx === 'function') playArcadeSfx(nowOff ? 'off' : 'on');
             if (signLetters.every(el => el.classList.contains('is-off'))) {
+                // 全灭后的停顿也属于重启动画，避免抽选抢占点阵招牌。
+                signBusy = true;
                 setTimeout(rebootArcadeSign, 240);
             }
         }
@@ -264,7 +266,7 @@
         function scheduleAmbientFlicker() {
             clearTimeout(ambientTimer);
             ambientTimer = setTimeout(() => {
-                if (!motionDisabled() && !document.hidden && !signBusy && !picking) {
+                if (!motionDisabled() && !document.hidden && !signBusy && !pickTimer) {
                     const lit = signLetters.filter(el => !el.classList.contains('is-off'));
                     if (lit.length) {
                         const target = lit[Math.floor(Math.random() * lit.length)];
@@ -277,49 +279,65 @@
         }
         scheduleAmbientFlicker();
 
-        // 随机挑一局：双击招牌或点「游戏厅.」绿点，下方机台依次跑马灯减速落位。
+        function announcePick(game) {
+            const name = game.querySelector('h2').textContent.trim();
+            announcement.textContent = localize('随机选中「' + name + '」', 'Random pick: ' + name);
+        }
+
+        // 只移动同一块灯牌，保留语言切换绑定。选中和实际启动分别记录。
         function finishPick(chosen) {
-            for (const card of games) card.classList.remove('picking', 'picked');
+            pickTimer = 0;
+            for (const card of games) card.classList.remove('picking');
+            chosen.append(lamp);
             chosen.classList.add('picked');
-            lastPickedId = chosen.id;
+            lastPicked = chosen;
             renderMatrixMessage('');
             if (typeof playArcadeSfx === 'function') playArcadeSfx('pick');
-            const name = chosen.querySelector('h2')?.textContent?.trim() || chosen.id;
-            notify(localize('今晚来一局：' + name, "Tonight's pick: " + name));
+            announcePick(chosen);
             const box = chosen.getBoundingClientRect();
             if (box.top < 40 || box.bottom > innerHeight) {
                 chosen.scrollIntoView({ behavior: motionDisabled() ? 'instant' : 'smooth', block: 'center' });
             }
-            picking = false;
         }
 
         function pickRandomGame() {
-            if (picking || signBusy || !games.length) return;
-            picking = true;
-            for (const card of games) card.classList.remove('picking', 'picked');
-            const pool = games.length > 1 ? games.filter(card => card.id !== lastPickedId) : games;
+            if (pickTimer || signBusy || !games.length) return;
+            lastPicked?.classList.remove('picked');
+            announcement.textContent = '';
+            const pool = games.length > 1 ? games.filter(card => card !== lastPicked) : games;
             const chosen = pool[Math.floor(Math.random() * pool.length)];
-            if (motionDisabled()) return finishPick(chosen);
-
-            renderMatrixMessage('PICK...');
+            if (!motionDisabled()) renderMatrixMessage('PICK...');
             const targetIdx = games.indexOf(chosen);
             const totalSteps = games.length * 3 + targetIdx;
             let step = 0;
             function next() {
+                if (motionDisabled() || step > totalSteps) return finishPick(chosen);
                 const idx = step % games.length;
                 games.forEach((card, i) => card.classList.toggle('picking', i === idx));
                 if (typeof playArcadeSfx === 'function') playArcadeSfx('tick');
-                if (step >= totalSteps) return setTimeout(() => finishPick(chosen), 160);
                 const progress = step / totalSteps;
-                const delay = Math.round(70 + progress * progress * 240);
+                const delay = step === totalSteps ? 160 : Math.round(70 + progress * progress * 240);
                 step++;
-                setTimeout(next, delay);
+                pickTimer = setTimeout(next, delay);
             }
             next();
         }
 
+        // 离开页面时取消未完成的抽选，避免返回时被旧计时器滚到另一台机台。
+        window.addEventListener('pagehide', () => {
+            if (!pickTimer) return;
+            clearTimeout(pickTimer);
+            pickTimer = 0;
+            for (const card of games) card.classList.remove('picking');
+            renderMatrixMessage('');
+        });
+        document.addEventListener('site-language', () => {
+            if (lastPicked?.classList.contains('picked')) announcePick(lastPicked);
+        });
+
         signBox.addEventListener('dblclick', event => {
             event.preventDefault();
+            if (signBusy || pickTimer) return;
             for (const letter of signLetters) letter.classList.remove('is-off');
             pickRandomGame();
         });

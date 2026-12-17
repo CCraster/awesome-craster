@@ -35,7 +35,26 @@
 .arcade-heading h1 span:active {transform:scale(.92)}
 .arcade-hero > .hero-token {width:26px;z-index:3}
 .arcade .game.picking {transform:translateY(-5px);box-shadow:inset 0 3px 1px #ffffff45,0 0 0 2px #58faa1,0 6px #0a0b1a,0 8px #58faa1,0 14px 36px #58faa133}
-.arcade .game.picked {box-shadow:inset 0 3px 1px #ffffff45,0 0 0 2px var(--cabinet),0 6px #0a0b1a,0 8px var(--cabinet),0 18px 46px #02052066;animation:picked-pop .46s cubic-bezier(.22,.82,.34,1)}
+.arcade .game.picked {box-shadow:inset 0 3px 1px #ffffff45,0 6px #0a0b1a,0 8px var(--cabinet),0 18px 46px #02052066;animation:picked-pop .46s cubic-bezier(.22,.82,.34,1)}
+.arcade .game.picked:not(:focus-visible) {outline:2px solid var(--cabinet)}
+.arcade-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 顶部装饰条高 10px，距机壳内边缘 3px。灯牌与它的中心线对齐，留出两侧散热槽。 */
+.pick-lamp {display:none}
+.game.picked .pick-lamp {
+    position:absolute;left:50%;top:calc(var(--cabinet-padding) + 8px);translate:-50% -50%;
+    display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;
+    width:clamp(86px,100% - 188px,110px);height:24px;border-radius:5px;
+    color:var(--cabinet);background:#090d1e;border:1px solid #ffffff29;
+    box-shadow:inset 0 2px 3px #000a,0 1px #ffffff29;text-shadow:0 0 6px currentColor;
+    font:700 13px/1 var(--mono);letter-spacing:.1em;white-space:nowrap;
+    animation:lamp-on .24s steps(3) both;
+}
+.pick-lamp::before,.pick-lamp::after {
+    content:"";width:8px;height:10px;background:currentColor;
+    clip-path:polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%);
+}
+.pick-lamp::after {scale:-1 1}
+@keyframes lamp-on {from {opacity:0} 40% {opacity:1} 60% {opacity:.55} to {opacity:1}}
 @keyframes picked-pop {0% {transform:scale(1)} 40% {transform:translateY(-10px) scale(1.025)} 100% {transform:none}}
 @media (prefers-reduced-motion:reduce) {
     .arcade-sign.booting .sign-letter,.arcade-sign .sign-letter.rainbow,.arcade .game.picked {animation:none}
@@ -59,7 +78,8 @@
     scroll-margin-top:28px;
     border:1px solid #8492bc6e;border-radius:20px;box-shadow:inset 0 3px 1px #ffffff30,0 5px 0 #0c0f21,0 7px 0 #464c6d,0 14px 22px #04082226;
     color:#fbfaff;--dim:#c1c7dd;--contrast:var(--cabinet);
-    background:linear-gradient(116deg,#3c4764,#1b2037 32%,#171a30 85%,#303654);padding:14px;
+    background:linear-gradient(116deg,#3c4764,#1b2037 32%,#171a30 85%,#303654);
+    --cabinet-padding:14px;padding:var(--cabinet-padding);
 }
 .arcade .game:target {box-shadow:inset 0 3px 1px #ffffff36,0 0 0 2px var(--cabinet),0 6px #0a0b1a,0 8px var(--cabinet),0 14px 40px #02052055}
 .arcade #tuibiji {--cabinet:#ffd575;--rim:#7e4534;background:linear-gradient(116deg,#784535,#37212c 30%,#23172a 85%,#543340)}
@@ -108,7 +128,8 @@
     .arcade .back {margin-bottom:15px}
     .arcade-sign svg {width:42vw}
     .arcade .games {margin-top:23px}
-    .arcade .game {padding:11px}
+    .arcade .game {--cabinet-padding:11px}
+    .game.picked .pick-lamp {height:22px;gap:4px;font-size:12px}
     .arcade .game-copy {padding:16px 8px 11px}
     .arcade .label {font-size:12px}
     .recent-game:not([hidden]) {font-size:12px;gap:7px}

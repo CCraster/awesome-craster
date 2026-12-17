@@ -783,6 +783,57 @@ test('游戏厅 ARCADE 点阵招牌按 6 个字母独立分组，首页与游戏
     assert.match(musicJs, /function playArcadeSfx/);
 });
 
+test('随机选台复用一块双语灯牌，换台清除旧标记，选中不启动游戏', () => {
+    const page = render(loadCatalog()).get('games/index.html');
+    assert.equal(page.match(/class="pick-lamp"/g).length, 1);
+    assert.match(page, /class="pick-lamp" aria-hidden="true" data-en="PICKED">就这台/);
+    assert.match(page, /class="arcade-announcement" role="status"/);
+
+    // 用减少动态效果路径直接完成抽选，正常运行真实的点击和语言切换处理函数。
+    function element() {
+        const classes = new Set();
+        return Object.assign(new EventTarget(), {
+            classList:{add:c => classes.add(c), remove:c => classes.delete(c), contains:c => classes.has(c)},
+            setAttribute() {},
+            append(child) { child.parentElement = this; }
+        });
+    }
+    const games = ['one', 'two'].map(id => Object.assign(element(), {
+        id, hasAttribute:() => true,
+        querySelector:() => ({textContent:id}),
+        getBoundingClientRect:() => ({top:80, bottom:500})
+    }));
+    const dot = element(), lamp = element(), status = element(), sign = element();
+    sign.querySelector = selector => selector === 'svg' ? sign : null;
+    sign.querySelectorAll = () => [element()];
+    const nodes = {
+        '.arcade-sign':sign, '.arcade-heading h1 span':dot, '.recent-game':element(),
+        '.pick-lamp':lamp, '.arcade-announcement':status
+    };
+    const document = element();
+    let english = false;
+    class Observer { observe() {} }
+    runInNewContext(readFileSync(new URL('../public/arcade.js', import.meta.url), 'utf8'), {
+        window:element(), document, reduced:element(), prefs:element(), innerHeight:600,
+        $:selector => nodes[selector], $$:() => games,
+        IntersectionObserver:Observer, MutationObserver:Observer,
+        localize:(zh, en) => english ? en : zh, motionDisabled:() => true,
+        savedChoice:() => null, showWhenLoaded() {}, setTimeout() {}, clearTimeout() {}
+    });
+    dot.dispatchEvent(new Event('click'));
+    const first = lamp.parentElement;
+    assert.ok(first.classList.contains('picked'));
+    assert.equal(status.textContent, '随机选中「' + first.id + '」');
+    english = true;
+    document.dispatchEvent(new Event('site-language'));
+    assert.equal(status.textContent, 'Random pick: ' + first.id);
+    dot.dispatchEvent(new Event('click'));
+    assert.notEqual(lamp.parentElement, first);
+    assert.ok(!first.classList.contains('picked'));
+    assert.ok(lamp.parentElement.classList.contains('picked'));
+    assert.equal(status.textContent, 'Random pick: ' + lamp.parentElement.id);
+});
+
 test('首页 Craster 标题微音效在未开启音乐时保持静默，开启后按音高合成短音', () => {
     const code = readFileSync(new URL('../public/music.js', import.meta.url), 'utf8');
     const started = [];
