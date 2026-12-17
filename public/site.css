@@ -275,13 +275,18 @@ a:is(:hover,:focus-visible,:active) .arrow {transform:translate(2px,-2px)}
 .copy p,.game p,.about p {text-wrap:pretty}
 .about p {font-size:clamp(18px,1.45vw,22px); line-height:1.9; margin-bottom:18px; max-width:32em}
 .about p:nth-child(2) {color:var(--dim)}
-footer {font-size:14px; color:var(--dim); border-top:1px solid var(--line); padding:30px 0 calc(30px + env(safe-area-inset-bottom)); gap:16px; flex-wrap:wrap}
-footer .source-link {display:inline-flex; align-items:center; gap:5px; color:var(--dim)}
+footer,.back-to-top {--back-size:48px; --back-right:calc(3vw + env(safe-area-inset-right))}
+footer {font-size:14px; color:var(--dim); border-top:1px solid var(--line); padding:19px 0 calc(19px + env(safe-area-inset-bottom)); gap:16px; flex-wrap:wrap}
+footer .source-link {
+    display:inline-flex; align-items:center; gap:5px; color:var(--dim); min-height:44px;
+    /* 给回顶按钮留出 12px 间距，扣除居中页脚右侧已有的留白。 */
+    margin-right:max(0px, var(--back-right) + var(--back-size) + 12px - (100vw - 100%) / 2);
+}
 footer .source-link:is(:hover,:focus-visible) {color:var(--contrast)}
 .back-to-top {
-    position:fixed; z-index:6; right:calc(3vw + env(safe-area-inset-right));
+    position:fixed; z-index:6; right:var(--back-right);
     bottom:calc(clamp(20px,4svh,42px) + env(safe-area-inset-bottom));
-    display:grid; place-items:center; width:48px; height:48px; border-radius:50%;
+    display:grid; place-items:center; width:var(--back-size); height:var(--back-size); border-radius:50%;
     background:var(--panel); color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 45%,var(--panel));
     box-shadow:0 5px 22px #02050e30,inset 0 1px 0 #ffffff17;
     visibility:hidden; opacity:0; transform:translateY(12px) scale(.84); pointer-events:none;
@@ -374,7 +379,7 @@ legend {padding:0; margin-bottom:10px}
     .description {margin:.9em 0 1.6em}
 }
 @media (max-width:1080px) {
-    .back-to-top {right:env(safe-area-inset-right); width:44px; height:44px}
+    footer,.back-to-top {--back-size:44px; --back-right:env(safe-area-inset-right)}
     .wrap {width:88%}
     .hint {left:81%; top:56%; flex-direction:column; align-items:start; font-size:13px}
     .field {right:-9%}
