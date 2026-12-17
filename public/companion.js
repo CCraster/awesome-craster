@@ -689,10 +689,11 @@ function createCatVisitor(remember, scriptUrl) {
     }
     function pet(longPress = false) {
         trip = null;
-        const repeat = action === 'pet' && performance.now()-since < 1700;
-        strokes = longPress ? 3 : repeat ? strokes+1 : 1;
+        const previous = action === 'pet' && performance.now()-since < 1700 ? strokes : 0;
+        strokes = longPress ? 3 : previous+1;
         act('pet');
-        if (!quiet) voice.play(strokes >= 3 ? 'love' : 'pet');
+        // 第三次摸头或长按触发一次呼噜，之后只更新动作，避免反复打断低音。
+        if (!quiet && previous < 3) voice.play(strokes >= 3 ? 'love' : 'pet');
     }
     function chase(point) {
         const to = position(point.x-size*.46, point.y-size*.63);

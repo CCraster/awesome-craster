@@ -610,6 +610,35 @@ test('唤出小猫后才加载录音，摸头和戳尾巴播放不同的叫声�
     assert.equal(playing.size, 0);
 });
 
+test('每轮抚摸只触发一次呼噜，继续摸头仍有动作，停顿后可以再次触发', () => {
+    const code = readFileSync(new URL('../public/companion.js', import.meta.url), 'utf8');
+    const sounds = [];
+    let now = 0, actions = 0;
+    const state = {
+        action:'idle', since:0, strokes:0, trip:null, quiet:false,
+        performance:{now:() => now},
+        act(action) { state.action = action; state.since = now; actions++; },
+        voice:{play:sound => sounds.push(sound)}
+    };
+    const pet = runInNewContext(code.match(/function pet\([\s\S]*?\n    \}/)[0] + '\npet', state);
+    for (let i = 0; i < 10; i++) {
+        now += 90;
+        pet();
+    }
+    assert.deepEqual(sounds, ['pet','pet','love']);
+    assert.equal(actions, 10);
+
+    now += 1700;
+    pet(true);
+    pet();
+    assert.deepEqual(sounds, ['pet','pet','love','love']);
+    now += 1700;
+    state.quiet = true;
+    pet(true);
+    assert.equal(actions, 13);
+    assert.equal(sounds.length, 4);
+});
+
 test('呼噜声和星星铃声音量受控且首尾淡入淡出', () => {
     const code = readFileSync(new URL('../public/companion.js', import.meta.url), 'utf8');
     const sample = runInNewContext(code + '\nkittenSample');
