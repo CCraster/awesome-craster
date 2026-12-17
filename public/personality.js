@@ -105,7 +105,7 @@
     measure();
 })();
 
-// 首页大字 Craster. 微交互：字母琴键弹跳、双击/长按机械翻牌改默认值、绿点踩字与飞撞 3D 工牌。
+// 首页大字 Craster. 微交互：逐字母阻尼弹簧波浪、双击/长按机械翻牌改默认值、绿点踩字与飞撞 3D 工牌。
 (() => {
     const title = $('#name');
     if (!title) return;
@@ -115,8 +115,20 @@
     const baseChars = letters.map(el => el.textContent);
     // 7 个字母对应 C 大调五声上行音阶，仅在页面音频已开启时发声。
     const notes = [72, 74, 76, 79, 81, 84, 86];
-    const lastHover = new WeakMap();
     const flipWords = ['Crafter', 'Tinker!', 'Player1', 'Craster'];
+    // 弱耦合阻尼弹簧参数：逐字叠加冲量并自然向邻字传递相位滞后波纹，静止后自动停帧。
+    const SPRING_K = 240;
+    const SPRING_C = 11.2;
+    const COUPLE_K = 36;
+    const ROT_K = 190;
+    const ROT_C = 12.0;
+    const springs = letters.map(() => ({ y: 0, vy: 0, rot: 0, vrot: 0, painted: false }));
+    const prevY = new Float64Array(letters.length);
+    let springRaf = 0;
+    let lastSpringTick = 0;
+    let letterBoxes = [];
+    let activeHoverIndex = -1;
+    let lastPointerX = null;
     let flipping = false;
     let flipTimers = [];
     let dotBusy = false;
@@ -129,6 +141,108 @@
     let dotMoved = false;
     let pressTimer = 0;
     let suppressClick = false;
+
+    // 命中区使用不受 transform 影响的静态布局偏移，字母弹起时不会改变光标下的命中区域。
+    function measureLetters() {
+        const baseLeft = letters[0].offsetParent === title ? 0 : title.offsetLeft;
+        letterBoxes = letters.map(el => {
+            const left = el.offsetLeft - baseLeft;
+            const width = el.offsetWidth;
+            return { left, right: left + width, cx: left + width * .5 };
+        });
+    }
+    measureLetters();
+    new ResizeObserver(measureLetters).observe(title);
+    window.addEventListener('resize', measureLetters);
+    document.fonts?.ready?.then(measureLetters);
+
+    function hitLetterIndex(clientX, clientY) {
+        if (!letterBoxes.length) measureLetters();
+        if (!letterBoxes.length) return -1;
+        const rect = title.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        if (y < 0 || y > rect.height) return -1;
+        if (x < letterBoxes[0].left || x > letterBoxes[letterBoxes.length - 1].right) return -1;
+        let best = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < letterBoxes.length; i++) {
+            const dist = Math.abs(x - letterBoxes[i].cx);
+            if (dist < bestDist) { bestDist = dist; best = i; }
+        }
+        return best;
+    }
+
+    function resetSprings() {
+        if (springRaf) {
+            cancelAnimationFrame(springRaf);
+            springRaf = 0;
+        }
+        lastSpringTick = 0;
+        for (let i = 0; i < springs.length; i++) {
+            const s = springs[i];
+            s.y = s.vy = s.rot = s.vrot = 0;
+            if (s.painted) {
+                letters[i].style.transform = '';
+                s.painted = false;
+            }
+        }
+    }
+
+    function stepSprings(now) {
+        springRaf = 0;
+        if (motionDisabled() || document.hidden || flipping) {
+            resetSprings();
+            return;
+        }
+        const dt = lastSpringTick ? Math.min(.032, Math.max(.001, (now - lastSpringTick) / 1000)) : 1 / 60;
+        lastSpringTick = now;
+        const subDt = dt * .5;
+        const count = springs.length;
+        for (let sub = 0; sub < 2; sub++) {
+            for (let i = 0; i < count; i++) prevY[i] = springs[i].y;
+            for (let i = 0; i < count; i++) {
+                const s = springs[i];
+                let couple = 0;
+                if (i > 0) couple += prevY[i - 1] - prevY[i];
+                if (i < count - 1) couple += prevY[i + 1] - prevY[i];
+                const ay = -SPRING_K * s.y - SPRING_C * s.vy + COUPLE_K * couple;
+                s.vy += ay * subDt;
+                s.y += s.vy * subDt;
+                const arot = -ROT_K * s.rot - ROT_C * s.vrot;
+                s.vrot += arot * subDt;
+                s.rot += s.vrot * subDt;
+            }
+        }
+        let alive = false;
+        for (let i = 0; i < count; i++) {
+            const s = springs[i];
+            const active = Math.abs(s.y) > .0004 || Math.abs(s.vy) > .004 || Math.abs(s.rot) > .03 || Math.abs(s.vrot) > .3;
+            if (active) {
+                alive = true;
+                // 上升轻微拉长、落回基线下方轻微压扁，横向按平方根缓和缩放以保持紧凑字距不互相蹭边。
+                const sy = s.y < 0 ? 1 + Math.min(.055, -s.y * .44) : 1 - Math.min(.14, s.y * 1.12);
+                const sx = 1 / Math.sqrt(sy);
+                letters[i].style.transform = 'translate3d(0,' + s.y.toFixed(4) + 'em,0) rotate(' + s.rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+                s.painted = true;
+            } else {
+                s.y = s.vy = s.rot = s.vrot = 0;
+                if (s.painted) {
+                    letters[i].style.transform = '';
+                    s.painted = false;
+                }
+            }
+        }
+        if (alive) springRaf = requestAnimationFrame(stepSprings);
+        else lastSpringTick = 0;
+    }
+
+    function ensureSpringLoop() {
+        if (!springRaf && !motionDisabled() && !flipping) {
+            lastSpringTick = performance.now();
+            springRaf = requestAnimationFrame(stepSprings);
+        }
+    }
 
     function abortDotMotion() {
         dotRunId++;
@@ -152,43 +266,34 @@
     syncDotLabel();
     document.addEventListener('site-language', syncDotLabel);
 
-    function bounceLetter(index, strong = false) {
-        if (motionDisabled()) return;
-        const target = letters[index];
-        if (!target) return;
-        const lift = strong ? -.18 : -.12;
-        const tilt = (index % 2 ? 1 : -1) * (strong ? 5 : 3);
-        target.animate([
-            { transform: 'none' },
-            { transform: 'translateY(' + lift + 'em) scale(.94,1.11) rotate(' + tilt + 'deg)', offset: .32 },
-            { transform: 'translateY(.03em) scale(1.06,.93) rotate(' + (-tilt * .4) + 'deg)', offset: .68 },
-            { transform: 'none' }
-        ], { duration: strong ? 420 : 340, easing: 'cubic-bezier(.22,.82,.34,1)' });
-        // 邻近字母轻微共振，保持手感的连贯性。
-        for (const offset of [-1, 1]) {
-            const neighbor = letters[index + offset];
-            if (!neighbor) continue;
-            neighbor.animate([
-                { transform: 'none' },
-                { transform: 'translateY(' + (lift * .36) + 'em)', offset: .38 },
-                { transform: 'none' }
-            ], { duration: 280, easing: 'ease-out' });
-        }
-        if (typeof playChime === 'function') {
-            playChime(notes[index % notes.length], { gain: strong ? .06 : .036, duration: strong ? .26 : .19 });
+    function impulseLetter(index, { strong = false, dir = 0, audioScale = 1 } = {}) {
+        if (motionDisabled() || flipping) return;
+        const s = springs[index];
+        if (!s) return;
+        const impulse = strong ? 3.5 : 2.65;
+        const maxVy = strong ? 4.0 : 3.15;
+        // 在当前速度上平滑叠加上升冲量并限幅，不重置已有位移，彻底避免横扫时被掐断瞬移。
+        s.vy = Math.max(-maxVy, Math.min(s.vy - impulse * .72, -impulse));
+        const tiltDir = dir || (index % 2 ? 1 : -1);
+        const tiltKick = tiltDir * (strong ? 66 : (dir ? 52 : 34));
+        s.vrot = Math.max(-85, Math.min(85, s.vrot + tiltKick));
+        ensureSpringLoop();
+        if (typeof playChime === 'function' && audioScale > 0) {
+            playChime(notes[index % notes.length], {
+                gain: (strong ? .06 : .036) * audioScale,
+                duration: strong ? .26 : .19
+            });
         }
     }
 
     function squashLetter(index) {
-        if (motionDisabled()) return;
-        const target = letters[index];
-        if (!target) return;
-        target.animate([
-            { transform: 'none' },
-            { transform: 'translateY(.05em) scale(1.16,.82)', offset: .3 },
-            { transform: 'translateY(-.04em) scale(.96,1.06)', offset: .68 },
-            { transform: 'none' }
-        ], { duration: 240, easing: 'ease-out' });
+        if (motionDisabled() || flipping) return;
+        const s = springs[index];
+        if (!s) return;
+        // 绿点踩落时向下注入压扁冲量，让字母真实承重下沉再自然弹回。
+        s.vy = Math.min(3.4, Math.max(s.vy + 2.2, 2.35));
+        s.vrot = Math.max(-85, Math.min(85, s.vrot - 26));
+        ensureSpringLoop();
         if (typeof playChime === 'function') {
             playChime(notes[index % notes.length], { gain: .048, duration: .18 });
         }
@@ -210,6 +315,7 @@
             notify(localize('Crafter · Tinker · Player · Craster', 'Crafter · Tinker · Player · Craster'));
             return;
         }
+        resetSprings();
         flipping = true;
         const stepDelay = 680;
         flipWords.forEach((word, step) => {
@@ -402,14 +508,42 @@
         }
     }
 
+    function handleHoverPointer(event) {
+        if (event.pointerType !== 'mouse' || flipping || motionDisabled()) return;
+        if (event.target === dot) {
+            activeHoverIndex = -1;
+            lastPointerX = null;
+            return;
+        }
+        const idx = hitLetterIndex(event.clientX, event.clientY);
+        const prevX = lastPointerX;
+        lastPointerX = event.clientX;
+        if (idx === activeHoverIndex) return;
+        if (idx === -1) {
+            activeHoverIndex = -1;
+            return;
+        }
+        const dir = activeHoverIndex !== -1
+            ? Math.sign(idx - activeHoverIndex)
+            : (prevX === null ? 0 : Math.sign(event.clientX - prevX));
+        // 快速横扫跨过多个字母时按路径补齐中间字母，波纹与五声音阶不会漏字。
+        if (activeHoverIndex !== -1 && Math.abs(idx - activeHoverIndex) > 1) {
+            const step = Math.sign(idx - activeHoverIndex);
+            for (let i = activeHoverIndex + step; i !== idx; i += step) {
+                impulseLetter(i, { dir, strong: false, audioScale: .72 });
+            }
+        }
+        impulseLetter(idx, { dir, strong: false, audioScale: 1 });
+        activeHoverIndex = idx;
+    }
+    title.addEventListener('pointerenter', handleHoverPointer);
+    title.addEventListener('pointermove', handleHoverPointer);
+    title.addEventListener('pointerleave', () => {
+        activeHoverIndex = -1;
+        lastPointerX = null;
+    });
+
     letters.forEach((el, index) => {
-        el.addEventListener('pointerenter', event => {
-            if (event.pointerType !== 'mouse' || flipping) return;
-            const now = performance.now();
-            if (now - (lastHover.get(el) || 0) < 90) return;
-            lastHover.set(el, now);
-            bounceLetter(index, false);
-        });
         el.addEventListener('pointerdown', event => {
             if (!event.isPrimary || event.button !== 0) return;
             clearTimeout(pressTimer);
@@ -425,8 +559,14 @@
         el.addEventListener('pointerleave', cancelPress);
         el.addEventListener('click', () => {
             if (suppressClick) { suppressClick = false; return; }
-            bounceLetter(index, true);
+            impulseLetter(index, { strong: true, dir: 0 });
         });
+    });
+
+    title.addEventListener('click', event => {
+        if (event.target !== title || suppressClick) return;
+        const idx = hitLetterIndex(event.clientX, event.clientY);
+        if (idx !== -1) impulseLetter(idx, { strong: true, dir: 0 });
     });
 
     title.addEventListener('dblclick', event => {
@@ -487,8 +627,24 @@
         activateDot();
     });
 
-    const onStillChange = () => { if (motionDisabled()) { resetFlip(); abortDotMotion(); } };
+    const onStillChange = () => {
+        if (motionDisabled()) {
+            activeHoverIndex = -1;
+            lastPointerX = null;
+            resetSprings();
+            resetFlip();
+            abortDotMotion();
+        }
+    };
     reduced.addEventListener('change', onStillChange);
     new MutationObserver(onStillChange).observe(document.documentElement, { attributeFilter: ['data-still'] });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { resetFlip(); abortDotMotion(); } });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            activeHoverIndex = -1;
+            lastPointerX = null;
+            resetSprings();
+            resetFlip();
+            abortDotMotion();
+        }
+    });
 })();
