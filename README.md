@@ -13,6 +13,11 @@
 
 <br>
 
+<img src="docs/demo.gif" alt="Craster 个人主页实机交互演示" width="760"><br>
+<sub><b>实机交互录屏</b> · 3D 工牌 X 光透视 → 滚动落入城市电台调频 → 电视轻桌面 → 穿屏进入游戏厅</sub>
+
+<br><br>
+
 <table>
   <tr>
     <td align="center" width="50%">
@@ -65,7 +70,7 @@
 环境要求：**Node.js 20+**（推荐 Node.js 22），**无需 `npm install`**。
 
 ```bash
-# 运行全部语法校验与单元测试（29 项）
+# 运行全部语法校验与单元测试（30 项）
 npm run check
 
 # 校验并构建完整静态站点（输出至 dist/）
