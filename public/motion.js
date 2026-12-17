@@ -313,6 +313,17 @@
         if (moved && event.detail) return;
         openPicker();
     });
+    // 允许首页标题绿点彩蛋给悬挂工牌施加真实弹簧撞击动量。
+    badge.addEventListener('craster-badge-nudge', event => {
+        if (motionDisabled() || drag) return;
+        const { dx = 1, dy = -.22, spin = 1.2 } = event.detail || {};
+        vx += clamp(dx, 1.6) * 1.5;
+        vy += clamp(dy, 1) * .42;
+        speed += clamp(dx, 1.6) * 30;
+        rotationSpeed += clamp(spin, 2) * 340;
+        kick = Math.min(1.4, kick + .9);
+        if (!frame && visible) sync();
+    });
 })();
 
 // 六张图各自保留一个投影面。固定的左、中、右热区不会跟着翻转中的图片移动。

@@ -8,7 +8,14 @@
 }
 .field::before {opacity:.75}
 .field::after {opacity:.34}
-.intro h1 b {font-weight:inherit; display:inline-block; transform-origin:50% 90%}
+.intro h1 b {font-weight:inherit; display:inline-block; transform-origin:50% 90%; cursor:pointer; user-select:none; -webkit-user-select:none; transition:color .18s}
+.intro h1 b.is-alt {color:var(--accent)}
+.intro h1 span {cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; transition:transform .16s ease-out, opacity .12s, box-shadow .18s}
+.intro h1 span:hover,.intro h1 span:focus-visible {box-shadow:0 0 18px color-mix(in srgb,var(--accent) 68%,transparent)}
+.intro h1 span:active {cursor:grabbing}
+.intro h1 span.dot-away {opacity:0}
+.dot-ball {position:fixed; z-index:9; pointer-events:none; border-radius:50%; background:var(--accent); box-shadow:0 0 18px color-mix(in srgb,var(--accent) 70%,transparent); will-change:transform}
+.dot-impact {position:fixed; z-index:9; pointer-events:none; width:36px; height:36px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
 .hint small {display:block; font-size:.85em; margin-top:4px; opacity:.85}
 .stage::after {transform:translateX(var(--shadow-x, 0px)) scale(var(--shadow-scale,1))}
 .device {

@@ -127,4 +127,218 @@
     const settings = new MutationObserver(sync);
     settings.observe(prefs, {attributeFilter:['open']});
     settings.observe(document.documentElement, {attributeFilter:['data-still']});
+
+    // 霓虹点阵招牌交互：进页逐字启动、拍灯开关、全灭触发 1UP 金币雨，以及绿点/双击随机挑一局。
+    const signBox = $('.arcade-sign');
+    const signSvg = signBox?.querySelector('svg');
+    const signLetters = signSvg ? [...signSvg.querySelectorAll('.sign-letter')] : [];
+    const hero = $('.arcade-hero');
+    const pickDot = $('.arcade-heading h1 span');
+    if (signBox && signSvg && signLetters.length) {
+        const FONT = {
+            A:[14,17,17,31,17,17,17], C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
+            E:[31,16,16,30,16,16,31], I:[14,4,4,4,4,4,14], K:[17,18,20,24,20,18,17],
+            N:[17,25,21,19,17,17,17], O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16],
+            R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4],
+            U:[17,17,17,17,17,17,14], '1':[4,12,4,4,4,4,14], '!':[4,4,4,4,4,0,4],
+            '.':[0,0,0,0,0,0,4], ' ':[0,0,0,0,0,0,0]
+        };
+        const ns = 'http://www.w3.org/2000/svg';
+        let signBusy = false;
+        let picking = false;
+        let lastPickedId = '';
+        let ambientTimer = 0;
+
+        function renderMatrixMessage(text) {
+            signSvg.querySelector('.sign-msg')?.remove();
+            if (!text) {
+                signSvg.setAttribute('viewBox', '0 0 35 7');
+                signBox.classList.remove('showing-msg');
+                return;
+            }
+            const chars = [...text.toUpperCase()];
+            let path = '';
+            let cursor = 0;
+            for (const ch of chars) {
+                const glyph = FONT[ch] || FONT[' '];
+                const narrow = ch === ' ' || ch === '.' || ch === '!';
+                glyph.forEach((row, y) => {
+                    for (let x = 0; x < 5; x++) {
+                        if (row & (16 >> x)) path += 'M' + (cursor + x) + ' ' + y + 'h1v1h-1Z';
+                    }
+                });
+                cursor += narrow ? 4 : 6;
+            }
+            const width = Math.max(35, cursor - 1);
+            const offset = Math.max(0, Math.floor((35 - (cursor - 1)) / 2));
+            const g = document.createElementNS(ns, 'g');
+            g.setAttribute('class', 'sign-msg');
+            if (offset) g.setAttribute('transform', 'translate(' + offset + ' 0)');
+            const p = document.createElementNS(ns, 'path');
+            p.setAttribute('d', path);
+            g.append(p);
+            signSvg.setAttribute('viewBox', '0 0 ' + width + ' 7');
+            signSvg.append(g);
+            signBox.classList.add('showing-msg');
+        }
+
+        function rainHeroCoins(count = 7) {
+            if (!hero || motionDisabled()) return;
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    if (!hero.isConnected || motionDisabled()) return;
+                    const coin = document.createElement('i');
+                    coin.className = 'token hero-token';
+                    coin.style.left = (10 + Math.random() * 76) + '%';
+                    const floor = hero.clientHeight * .82;
+                    const drift = (Math.random() - .5) * 90;
+                    const frames = [];
+                    let y = -28, vy = 0;
+                    for (let s = 0; s <= 48; s++) {
+                        vy += floor * .0054;
+                        y += vy;
+                        if (y > floor) { y = floor; vy *= -.48; }
+                        frames.push({
+                            transform: 'translate3d(' + (drift * s / 48) + 'px,' + y + 'px,0) rotateY(' + (s * 22) + 'deg)',
+                            opacity: Math.min(1, (48 - s) / 8)
+                        });
+                    }
+                    hero.append(coin);
+                    coin.animate(frames, { duration: 1200 }).onfinish = () => coin.remove();
+                }, i * 95);
+            }
+        }
+
+        function rebootArcadeSign() {
+            if (signBusy) return;
+            signBusy = true;
+            renderMatrixMessage('INSERT COIN');
+            if (typeof playArcadeSfx === 'function') playArcadeSfx('on');
+            setTimeout(() => {
+                renderMatrixMessage('1UP!');
+                if (typeof playArcadeSfx === 'function') playArcadeSfx('1up');
+                notify(localize('1UP · 投币重启街机招牌！', '1UP · Arcade sign rebooted!'));
+                rainHeroCoins(7);
+            }, 620);
+            setTimeout(() => {
+                renderMatrixMessage('');
+                for (const letter of signLetters) {
+                    letter.classList.remove('is-off', 'spark');
+                    letter.classList.add('rainbow');
+                }
+                setTimeout(() => {
+                    for (const letter of signLetters) letter.classList.remove('rainbow');
+                    signBusy = false;
+                }, 980);
+            }, 1520);
+        }
+
+        function toggleLetter(letter) {
+            if (signBusy || picking) return;
+            const nowOff = letter.classList.toggle('is-off');
+            if (!motionDisabled()) {
+                letter.classList.remove('spark');
+                void letter.getBoundingClientRect();
+                letter.classList.add('spark');
+            }
+            if (typeof playArcadeSfx === 'function') playArcadeSfx(nowOff ? 'off' : 'on');
+            if (signLetters.every(el => el.classList.contains('is-off'))) {
+                setTimeout(rebootArcadeSign, 240);
+            }
+        }
+
+        for (const letter of signLetters) {
+            letter.addEventListener('click', () => toggleLetter(letter));
+            letter.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                toggleLetter(letter);
+            });
+        }
+
+        // 进页逐字启动闪烁 + 偶尔一笔轻微接触不良，静态模式自动跳过。
+        if (!motionDisabled()) {
+            signBox.classList.add('booting');
+            setTimeout(() => signBox.classList.remove('booting'), 1150);
+        }
+        function scheduleAmbientFlicker() {
+            clearTimeout(ambientTimer);
+            ambientTimer = setTimeout(() => {
+                if (!motionDisabled() && !document.hidden && !signBusy && !picking) {
+                    const lit = signLetters.filter(el => !el.classList.contains('is-off'));
+                    if (lit.length) {
+                        const target = lit[Math.floor(Math.random() * lit.length)];
+                        target.classList.add('flicker');
+                        setTimeout(() => target.classList.remove('flicker'), 260);
+                    }
+                }
+                scheduleAmbientFlicker();
+            }, 8500 + Math.random() * 6500);
+        }
+        scheduleAmbientFlicker();
+
+        // 随机挑一局：双击招牌或点「游戏厅.」绿点，下方机台依次跑马灯减速落位。
+        function finishPick(chosen) {
+            for (const card of games) card.classList.remove('picking', 'picked');
+            chosen.classList.add('picked');
+            lastPickedId = chosen.id;
+            renderMatrixMessage('');
+            if (typeof playArcadeSfx === 'function') playArcadeSfx('pick');
+            const name = chosen.querySelector('h2')?.textContent?.trim() || chosen.id;
+            notify(localize('今晚来一局：' + name, "Tonight's pick: " + name));
+            const box = chosen.getBoundingClientRect();
+            if (box.top < 40 || box.bottom > innerHeight) {
+                chosen.scrollIntoView({ behavior: motionDisabled() ? 'instant' : 'smooth', block: 'center' });
+            }
+            picking = false;
+        }
+
+        function pickRandomGame() {
+            if (picking || signBusy || !games.length) return;
+            picking = true;
+            for (const card of games) card.classList.remove('picking', 'picked');
+            const pool = games.length > 1 ? games.filter(card => card.id !== lastPickedId) : games;
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (motionDisabled()) return finishPick(chosen);
+
+            renderMatrixMessage('PICK...');
+            const targetIdx = games.indexOf(chosen);
+            const totalSteps = games.length * 3 + targetIdx;
+            let step = 0;
+            function next() {
+                const idx = step % games.length;
+                games.forEach((card, i) => card.classList.toggle('picking', i === idx));
+                if (typeof playArcadeSfx === 'function') playArcadeSfx('tick');
+                if (step >= totalSteps) return setTimeout(() => finishPick(chosen), 160);
+                const progress = step / totalSteps;
+                const delay = Math.round(70 + progress * progress * 240);
+                step++;
+                setTimeout(next, delay);
+            }
+            next();
+        }
+
+        signBox.addEventListener('dblclick', event => {
+            event.preventDefault();
+            for (const letter of signLetters) letter.classList.remove('is-off');
+            pickRandomGame();
+        });
+        if (pickDot) {
+            pickDot.tabIndex = 0;
+            pickDot.setAttribute('role', 'button');
+            function syncPickLabel() {
+                const label = localize('点一下随机挑一局游戏', 'Pick a random game to play');
+                pickDot.title = label;
+                pickDot.setAttribute('aria-label', label);
+            }
+            syncPickLabel();
+            document.addEventListener('site-language', syncPickLabel);
+            pickDot.addEventListener('click', pickRandomGame);
+            pickDot.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                pickRandomGame();
+            });
+        }
+    }
 })();

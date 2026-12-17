@@ -31,19 +31,25 @@ const mark = read('public/mark.svg').trim();
 const home = read('templates/home.html');
 const arcade = read('templates/arcade.html');
 
-// 5 × 7 点阵招牌，无需下载字体。每一行的低五位对应五盏灯。
+// 5 × 7 点阵招牌，无需下载字体。按字母分组，支持霓虹逐字点亮与拍灯彩蛋。
 function arcadeSign() {
     const letters = {
         A:[14,17,17,31,17,17,17], R:[30,17,17,30,20,18,17], C:[15,16,16,16,16,16,15],
         D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31]
     };
-    let path = '';
-    [...'ARCADE'].forEach((letter, i) => letters[letter].forEach((row, y) => {
-        for (let x = 0; x < 5; x++) {
-            if (row & (16 >> x)) path += 'M' + (i * 6 + x) + ' ' + y + 'h1v1h-1Z';
-        }
-    }));
-    return '<svg viewBox="0 0 35 7" shape-rendering="crispEdges"><path d="' + path + '"/></svg>';
+    const groups = [...'ARCADE'].map((letter, i) => {
+        let path = '';
+        letters[letter].forEach((row, y) => {
+            for (let x = 0; x < 5; x++) {
+                if (row & (16 >> x)) path += 'M' + (i * 6 + x) + ' ' + y + 'h1v1h-1Z';
+            }
+        });
+        return '<g class="sign-letter" data-letter="' + letter + '" data-index="' + i +
+            '" style="--i:' + i + '" tabindex="0" role="button" aria-label="ARCADE ' + letter + '">' +
+            '<rect class="sign-hit" x="' + (i * 6 - .4) + '" y="-1" width="5.8" height="9"/>' +
+            '<path d="' + path + '"/></g>';
+    }).join('');
+    return '<svg viewBox="0 0 35 7" shape-rendering="crispEdges">' + groups + '</svg>';
 }
 const radio = read('templates/radio.html');
 const television = read('templates/tv.html');

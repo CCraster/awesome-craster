@@ -13,9 +13,34 @@
     .arcade-hero img {width:auto;aspect-ratio:2.55;mask-image:linear-gradient(90deg,transparent,#000 26%)}
 }
 .arcade-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(98deg,#060b2bf5 0%,#08103cc2 31%,transparent 67%),linear-gradient(0deg,#04092099,transparent 44%)}
-.arcade-sign svg {fill:#58faa1;stroke:none;width:clamp(168px,28vw,360px);height:auto;filter:drop-shadow(0 4px #155e52) drop-shadow(0 0 12px #39e9b452)}
+.arcade-sign svg {fill:#58faa1;stroke:none;width:clamp(168px,28vw,360px);height:auto;overflow:visible;filter:drop-shadow(0 4px #155e52) drop-shadow(0 0 12px #39e9b452);user-select:none;-webkit-user-select:none}
+.arcade-sign .sign-hit {fill:transparent}
+.arcade-sign .sign-letter {cursor:pointer;transition:opacity .16s,fill .2s,filter .2s}
+.arcade-sign .sign-letter:focus-visible {outline:none;fill:#fff3a6}
+.arcade-sign .sign-letter.is-off {fill:#1f3842;opacity:.34;filter:none}
+.arcade-sign .sign-letter.flicker {animation:neon-flicker .24s steps(2) 1}
+.arcade-sign .sign-letter.spark {animation:neon-spark .28s steps(3) 1}
+.arcade-sign.booting .sign-letter {animation:neon-boot .55s calc(var(--i) * .085s) both}
+.arcade-sign .sign-letter.rainbow {animation:neon-rainbow .85s calc(var(--i) * .07s) ease-out both}
+.arcade-sign.showing-msg .sign-letter {display:none}
+.arcade-sign .sign-msg {fill:#ffe575;filter:drop-shadow(0 0 8px #ffb92d99);animation:neon-msg .24s steps(2) 1}
+@keyframes neon-boot {0% {opacity:.08} 22% {opacity:.95} 36% {opacity:.22} 54% {opacity:1} 66% {opacity:.48} 100% {opacity:1}}
+@keyframes neon-flicker {0%,100% {opacity:1} 50% {opacity:.26}}
+@keyframes neon-spark {0% {fill:#ffffff;opacity:1} 50% {fill:#ffd575;opacity:.45} 100% {opacity:inherit}}
+@keyframes neon-rainbow {0% {fill:#ff76c8} 35% {fill:#ffd575} 70% {fill:#7fe9ff} 100% {fill:#58faa1}}
+@keyframes neon-msg {0% {opacity:.2} 50% {opacity:1} 100% {opacity:1}}
 .arcade-heading h1 {font-size:clamp(22px,2.6vw,36px);margin-top:18px;letter-spacing:.05em}
-.arcade-heading h1 span {background:#58faa1}
+.arcade-heading h1 span {background:#58faa1;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.arcade-heading h1 span:is(:hover,:focus-visible) {transform:scale(1.25);box-shadow:0 0 14px #58faa1b5}
+.arcade-heading h1 span:active {transform:scale(.92)}
+.arcade-hero > .hero-token {width:26px;z-index:3}
+.arcade .game.picking {transform:translateY(-5px);box-shadow:inset 0 3px 1px #ffffff45,0 0 0 2px #58faa1,0 6px #0a0b1a,0 8px #58faa1,0 14px 36px #58faa133}
+.arcade .game.picked {box-shadow:inset 0 3px 1px #ffffff45,0 0 0 2px var(--cabinet),0 6px #0a0b1a,0 8px var(--cabinet),0 18px 46px #02052066;animation:picked-pop .46s cubic-bezier(.22,.82,.34,1)}
+@keyframes picked-pop {0% {transform:scale(1)} 40% {transform:translateY(-10px) scale(1.025)} 100% {transform:none}}
+@media (prefers-reduced-motion:reduce) {
+    .arcade-sign.booting .sign-letter,.arcade-sign .sign-letter.rainbow,.arcade .game.picked {animation:none}
+}
+[data-still] :is(.arcade-sign.booting .sign-letter,.arcade-sign .sign-letter.rainbow,.arcade .game.picked) {animation:none}
 .recent-game:not([hidden]) {display:flex;gap:10px;align-items:center;border-radius:7px;background:#090e26e6;padding:9px 14px;font-size:14px;color:#cfd6f3;box-shadow:inset 0 0 0 1px #b1baff52}
 .recent-game strong {color:#6ef9b8}
 .recent-game:is(:hover,:focus-visible) {transform:translateY(-3px);background-color:#19354a}

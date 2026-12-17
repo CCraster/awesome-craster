@@ -169,3 +169,44 @@ if (deviceMeter) {
     reduced.addEventListener('change', updateSpectrum);
     new MutationObserver(updateSpectrum).observe(document.documentElement, {attributeFilter:['data-still']});
 }
+
+// 仅在访客已开启页面音频时播放轻量微交互提示音，静音状态下保持完全安静。
+function playChime(midi, { gain = .05, duration = .24, type = 'triangle', delay = 0 } = {}) {
+    if (!audio || audio.state !== 'running') return;
+    const now = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const env = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(440 * 2 ** ((midi - 69) / 12), now);
+    env.gain.setValueAtTime(.0001, now);
+    env.gain.linearRampToValueAtTime(gain, now + .012);
+    env.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    osc.connect(env).connect(analyser || audio.destination);
+    osc.start(now);
+    osc.stop(now + duration + .02);
+}
+
+function playArcadeSfx(kind) {
+    if (!audio || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    const blip = (f0, f1, dur, gain, delay = 0) => {
+        const osc = audio.createOscillator();
+        const env = audio.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(f0, now + delay);
+        if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, now + delay + dur);
+        env.gain.setValueAtTime(.0001, now + delay);
+        env.gain.linearRampToValueAtTime(gain, now + delay + .008);
+        env.gain.exponentialRampToValueAtTime(.0001, now + delay + dur);
+        osc.connect(env).connect(analyser || audio.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + .02);
+    };
+    if (kind === 'off') blip(420, 150, .08, .032);
+    else if (kind === 'on') blip(240, 640, .09, .034);
+    else if (kind === 'tick') blip(780, 720, .035, .024);
+    else if (kind === 'pick') { blip(880, 880, .07, .032, 0); blip(1318, 1318, .15, .036, .07); }
+    else if (kind === '1up') {
+        [659, 784, 1318, 1046, 1175, 1568].forEach((freq, i) => blip(freq, freq, .085, .036, i * .072));
+    }
+}

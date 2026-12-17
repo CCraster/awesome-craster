@@ -757,3 +757,61 @@ test('最近在折腾与底部正在折腾统一读取 catalog.recent，支持�
     catalog.recentMode = 'invalid';
     assert.throws(() => render(catalog), /recentMode/);
 });
+
+test('游戏厅 ARCADE 点阵招牌按 6 个字母独立分组，首页与游戏厅标题互动彩蛋挂载完整', () => {
+    const games = render(loadCatalog()).get('games/index.html');
+    const signLetters = [...games.matchAll(/class="sign-letter" data-letter="([A-Z])" data-index="(\d)"/g)];
+    assert.deepEqual(signLetters.map(([, ch, idx]) => ch + idx), ['A0', 'R1', 'C2', 'A3', 'D4', 'E5']);
+    assert.ok(games.includes('class="arcade-sign" role="group"'));
+    assert.ok(!games.includes('class="arcade-sign" aria-hidden="true"'));
+
+    const personalityJs = readFileSync(new URL('../public/personality.js', import.meta.url), 'utf8');
+    const motionJs = readFileSync(new URL('../public/motion.js', import.meta.url), 'utf8');
+    const companionJs = readFileSync(new URL('../public/companion.js', import.meta.url), 'utf8');
+    const arcadeJs = readFileSync(new URL('../public/arcade.js', import.meta.url), 'utf8');
+    const musicJs = readFileSync(new URL('../public/music.js', import.meta.url), 'utf8');
+
+    assert.match(personalityJs, /Crafter.*Tinker!.*Player1.*Craster/);
+    assert.match(personalityJs, /craster-badge-nudge/);
+    assert.match(personalityJs, /craster-cat-star/);
+    assert.match(motionJs, /craster-badge-nudge/);
+    assert.match(companionJs, /craster-cat-star/);
+    assert.match(arcadeJs, /renderMatrixMessage\('INSERT COIN'\)/);
+    assert.match(arcadeJs, /renderMatrixMessage\('1UP!'\)/);
+    assert.match(arcadeJs, /renderMatrixMessage\('PICK\.\.\.'\)/);
+    assert.match(musicJs, /function playChime/);
+    assert.match(musicJs, /function playArcadeSfx/);
+});
+
+test('首页 Craster 标题微音效在未开启音乐时保持静默，开启后按音高合成短音', () => {
+    const code = readFileSync(new URL('../public/music.js', import.meta.url), 'utf8');
+    const started = [];
+    const ctx = runInNewContext(code + '\n({ playChime, playArcadeSfx, setAudio: v => { audio = v; } })', {
+        document: { querySelectorAll: () => [], querySelector: () => null }
+    });
+    // 未开音频时绝不抛错也不发声
+    ctx.playChime(72);
+    ctx.playArcadeSfx('1up');
+    assert.equal(started.length, 0);
+
+    // 模拟音频上下文 running 后，正常合成短音并自动 stop
+    const connect = node => node;
+    ctx.setAudio({
+        state: 'running',
+        currentTime: 1,
+        destination: {},
+        createOscillator: () => ({
+            type: '',
+            frequency: { setValueAtTime(v) { started.push(Math.round(v)); }, exponentialRampToValueAtTime() {} },
+            connect, start() {}, stop() {}
+        }),
+        createGain: () => ({
+            connect,
+            gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }
+        })
+    });
+    ctx.playChime(69);
+    assert.deepEqual(started, [440]);
+    ctx.playArcadeSfx('1up');
+    assert.equal(started.length, 7);
+});

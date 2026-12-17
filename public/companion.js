@@ -880,6 +880,13 @@ function createCatVisitor(remember, scriptUrl) {
         quiet = false;
         labels();
     });
+    function onBonusStar(e) {
+        if (!layer.isConnected || layer.hidden || hold || arrival || exit) return;
+        const detail = e.detail || {};
+        const x = Number.isFinite(detail.clientX) ? detail.clientX - bounds.left : spot.x + .83 * size;
+        const y = Number.isFinite(detail.clientY) ? detail.clientY - bounds.top : spot.y + .12 * size;
+        chase({ x: clamp(x, 22, bounds.width - 22), y: clamp(y, 22, bounds.height - 22) });
+    }
     function escape(e) {
         if (e.key === 'Escape' && !e.defaultPrevented && !layer.hidden) leave();
     }
@@ -915,6 +922,7 @@ function createCatVisitor(remember, scriptUrl) {
         window.removeEventListener('resize',resize);
         window.removeEventListener('scroll',scroll);
         document.removeEventListener('keydown',escape);
+        document.removeEventListener('craster-cat-star',onBonusStar);
         document.removeEventListener('site-language',labels);
         document.removeEventListener('visibilitychange',sync);
         reduced.removeEventListener('change',sync);
@@ -981,6 +989,7 @@ function createCatVisitor(remember, scriptUrl) {
         window.addEventListener('scroll',scroll,{passive:true});
         // 电视、菜单、游戏启动画面优先处理 Escape。
         document.addEventListener('keydown',escape);
+        document.addEventListener('craster-cat-star',onBonusStar);
         document.addEventListener('site-language',labels);
         document.addEventListener('visibilitychange',sync);
         reduced.addEventListener('change',sync);
