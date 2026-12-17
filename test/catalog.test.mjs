@@ -741,6 +741,8 @@ test('背景音乐与电台互斥切换，旋转动画不跨 370 度跳变且滑
 
 test('最近在折腾与底部正在折腾统一读取 catalog.recent，支持游戏厅单作与首页精选锚点', () => {
     const catalog = loadCatalog();
+    // 发布时 recent 会随项目提交变化，测试显式指定要验证的游戏。
+    catalog.recent = 'overcontrol';
     const home = render(catalog).get('index.html');
     assert.match(home, /<a href="games\/#overcontrol"><span class="live"><\/span><strong data-en="Lately">最近在折腾<\/strong><span class="topic" data-en="OVERCONTROL · Tactical roguelite">OVERCONTROL · 战术动作肉鸽<\/span>/);
     assert.match(home, /<dd><a href="games\/#overcontrol" data-en="OVERCONTROL · Tactical roguelite ↗">OVERCONTROL · 战术动作肉鸽 ↗<\/a><\/dd>/);
